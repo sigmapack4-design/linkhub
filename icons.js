@@ -60,7 +60,7 @@ function miniLogoHTML(l, apiBase) {
 }
 const NAV = (active) => `
 <nav><div class="wrap nav">
-  <a class="logo" href="index.html"><span class="mark">${I.link}</span>SIGMA&nbsp;<b>LinkHub</b></a>
+  <a class="logo" href="index.html"><img class="brandimg" src="logo.png" alt="SIGMA LinkHub"></a>
   <div class="navlinks">
     <a href="index.html#featured" class="${active === 'featured' ? 'on' : ''}">Featured</a>
     <a href="index.html#directory" class="${active === 'directory' ? 'on' : ''}">Directory</a>
@@ -84,7 +84,7 @@ const NAV = (active) => `
   <a href="checkout.html">Paid Promotion</a>
 </div></nav>`;
 const FOOT = `<footer><div class="wrap frow">
-  <a class="logo" href="index.html" style="font-size:18px"><span class="mark">${I.link}</span>SIGMA&nbsp;<b>LinkHub</b></a>
+  <a class="logo" href="index.html"><img class="brandimg foot" src="logo.png" alt="SIGMA LinkHub"></a>
   <span>Free listings, reviewed by hand. Featured placements are paid.</span>
   <span style="display:flex;gap:16px"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a><a href="submit.html">Submit</a></span>
   <span>© 2026 SIGMA LinkHub</span>

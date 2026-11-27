@@ -196,6 +196,21 @@ section{padding:66px 0 10px}
 .step .num{font-family:"Space Grotesk";font-size:32px;font-weight:700;color:transparent;-webkit-text-stroke:1.4px var(--lime)}
 .step h3{margin:11px 0 7px;font-size:16.5px}
 .step p{color:var(--mut);font-size:14px;line-height:1.6}
+/* sigma channels */
+.sigma-channels .kicker{justify-content:center}
+.sigma-channels .kicker::after{content:"";width:22px;height:2px;background:var(--lime)}
+.sigma-channel-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.sigma-channel{position:relative;overflow:hidden;text-align:center;padding:30px 18px;border:1px solid rgba(163,230,53,.2);border-radius:23px;background:rgba(255,255,255,.035);backdrop-filter:blur(14px);transition:.35s ease}
+.sigma-channel:hover{transform:translateY(-9px);border-color:#a3e635;box-shadow:0 15px 40px rgba(163,230,53,.13)}
+.sigma-channel-logo{position:relative;width:76px;height:76px;margin:0 auto 17px;border-radius:23px;display:grid;place-items:center;color:#a3e635;background:rgba(163,230,53,.12);border:1px solid rgba(163,230,53,.3);font-size:27px;font-weight:800;font-family:"Space Grotesk";box-shadow:0 0 25px rgba(163,230,53,.08);overflow:hidden}
+.sigma-channel-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sigma-channel h3{color:#fff;font-size:19px;margin:0 0 9px;font-weight:700;overflow-wrap:anywhere}
+.sigma-channel p{color:#9ca3af;font-size:13px;line-height:1.7;margin-bottom:20px}
+.sigma-follow{display:flex;align-items:center;justify-content:center;gap:9px;padding:12px;border-radius:12px;color:#101806;background:#a3e635;font-size:14px;font-weight:800;text-decoration:none;transition:.25s}
+.sigma-follow:hover{background:#c1ff57;transform:scale(1.035)}
+.sigma-follow svg{width:19px;height:19px;fill:currentColor}
+@media(max-width:900px){.sigma-channel-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.sigma-channel-grid{grid-template-columns:1fr}.sigma-channel{padding:25px 20px}}
 /* stats */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:760px;margin:8px auto 0}
 @media(max-width:620px){.stats{grid-template-columns:repeat(3,1fr);gap:9px}}

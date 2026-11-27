@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
@@ -112,6 +112,17 @@
       <ul><li><span data-ic="check"></span>Everything in Featured</li><li><span data-ic="check"></span>30 days instead of 7</li><li><span data-ic="check"></span>Stays on top through the whole month</li><li><span data-ic="check"></span>Priority support on WhatsApp</li></ul>
       <a class="btn ghost block" href="checkout.html?plan=pinned30">Pin My Link</a></div>
   </div>
+</section>
+
+<section class="wrap sigma-channels" id="sigmaChannels">
+  <div class="kicker">Join our community</div>
+  <div class="shead">
+    <div>
+      <h2>Our Official <em>Channels</em></h2>
+      <p>Follow our official WhatsApp channels for updates, promotions and exclusive content.</p>
+    </div>
+  </div>
+  <div class="sigma-channel-grid" id="sigmaChannelGrid"></div>
 </section>
 
 <section class="wrap" id="faq">
@@ -247,6 +258,22 @@ fetch(API).then(r => r.json()).then(d => {
     <p style="font-size:13.5px;color:var(--mut);line-height:1.55;flex:1">We use cookies to remember your choices and count listing clicks. Read our <a href="privacy.html" style="color:var(--lime2);font-weight:700">Privacy Policy</a>.</p>
     <button class="btn" style="padding:10px 19px" onclick="localStorage.setItem('lh-cookies','1');document.getElementById('cookieBar').innerHTML=''">Accept</button></div>`;
 })();
+</script>
+<script>
+const SIGMA_CHANNELS = [
+  { name: "SIGMA Channel 01", initials: "S1", img: "img/ch-1.jpg", url: "https://whatsapp.com/channel/0029VbE0bx5BKfhvceuZrE1I" },
+  { name: "SIGMA Channel 02", initials: "S2", img: "img/ch-2.jpg", url: "https://whatsapp.com/channel/0029Vb8pZZq0wajvQilzCJ3s" },
+  { name: "SIGMA Official", initials: "SO", img: "img/ch-3.jpg", url: "https://whatsapp.com/channel/0029VbDH7U29xVJnMUF8DK30" },
+  { name: "SIGMA Channel 04", initials: "S4", img: "img/ch-4.jpg", url: "https://whatsapp.com/channel/0029VbDPexY002TDec" }
+];
+document.getElementById("sigmaChannelGrid").innerHTML = SIGMA_CHANNELS.map(c => `
+  <article class="sigma-channel reveal">
+    <div class="sigma-channel-logo">${c.initials}<img src="${c.img}" alt="${c.name} logo" loading="lazy" onerror="this.remove()"></div>
+    <h3>${c.name}</h3>
+    <p>Join our WhatsApp community and stay connected.</p>
+    <a class="sigma-follow" href="${c.url}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="${P.whatsapp}"/></svg>Follow Channel</a>
+  </article>`).join("");
+if (typeof revealInit === "function") revealInit();
 </script>
 </body>
 </html>

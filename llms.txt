@@ -1,0 +1,17 @@
+# SIGMA LinkHub
+
+> SIGMA LinkHub is a free and paid promotion directory for group, channel and creator links. Owners submit WhatsApp group links, WhatsApp channel links, Telegram groups and channels, YouTube channels, TikTok, Instagram and Facebook pages, and websites. Free listings are reviewed by hand and published within 24 hours. Paid Featured (Rs 500 / 7 days) and Pinned (Rs 1,500 / 30 days) placements put a listing at the top of the homepage and search results with a gold badge. Listing logos are fetched automatically from each link's public preview image.
+
+## Key pages
+- Home / directory: https://sigmapack4-design.github.io/linkhub/
+- Submit a link (free): https://sigmapack4-design.github.io/linkhub/submit.html
+- Paid promotion checkout: https://sigmapack4-design.github.io/linkhub/checkout.html
+- Privacy Policy: https://sigmapack4-design.github.io/linkhub/privacy.html
+- Terms of Service: https://sigmapack4-design.github.io/linkhub/terms.html
+
+## Facts
+- Free listing: Rs 0, no account needed, manual review, live within 24 hours.
+- Featured: Rs 500 for 7 days. Pinned: Rs 1,500 for 30 days. Payment by JazzCash, verified by screenshot upload.
+- Auto logo: the platform reads the submitted link's public preview (Open Graph) image and displays it as the listing logo; owners may also upload a logo.
+- Not allowed: adult content, gambling, scams, spam, illegal content.
+- Contact: WhatsApp +92 337 9742452.

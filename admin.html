@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — SIGMA LinkHub</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#060805">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
+<div id="chrome-nav"></div>
+
+<main class="wrap" style="padding:34px 20px 70px">
+  <div id="login" class="fcard" style="max-width:420px;margin:30px auto">
+    <h1 style="font-size:24px">LinkHub Admin</h1>
+    <p class="sub">Password se login karein.</p>
+    <label>Password</label>
+    <input type="password" id="pass" placeholder="Admin password">
+    <div class="err" id="loginErr"></div>
+    <button class="btn block" style="margin-top:18px" onclick="doLogin()">Login</button>
+  </div>
+
+  <div id="dash" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <h1 style="font-size:26px">Dashboard</h1>
+      <span style="display:flex;gap:9px"><button class="abtn" onclick="load()">Refresh</button><button class="abtn danger" onclick="logout()">Logout</button></span>
+    </div>
+    <div class="stats" style="margin:18px 0 4px;max-width:none">
+      <div class="stat"><div class="n" id="cPend">0</div><div class="l">Pending links</div></div>
+      <div class="stat"><div class="n" id="cLive">0</div><div class="l">Live links</div></div>
+      <div class="stat"><div class="n" id="cOrd">0</div><div class="l">Pending orders</div></div>
+    </div>
+    <div class="tabs">
+      <button class="tab on" data-tab="links" onclick="tab('links')">Links</button>
+      <button class="tab" data-tab="orders" onclick="tab('orders')">Paid Orders</button>
+      <button class="tab" data-tab="settings" onclick="tab('settings')">Settings</button>
+    </div>
+    <div id="pane-links"></div>
+    <div id="pane-orders" style="display:none"></div>
+    <div id="pane-settings" style="display:none">
+      <div class="fcard" style="max-width:560px">
+        <label>Payment method</label><input type="text" id="sPayMethod">
+        <label>Account title</label><input type="text" id="sPayName">
+        <label>Account number</label><input type="text" id="sPayNumber">
+        <label>Support WhatsApp (country code ke saath, e.g. 923379742452)</label><input type="text" id="sWhatsapp">
+        <label>Featured price — 7 days (Rs)</label><input type="number" id="sPriceF">
+        <label>Pinned price — 30 days (Rs)</label><input type="number" id="sPriceP">
+        <div class="err" id="setErr"></div>
+        <button class="btn block" style="margin-top:18px" onclick="saveSettings()">Save Settings</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="chrome-foot"></div>
+<script src="icons.js?v=1"></script>
+<script>
+const API = "https://tallu-broq-api.vercel.app/api/linkhub";
+mountChrome('');
+let PASS = sessionStorage.getItem('lh-pass') || '';
+let DB = { links: [], orders: [], settings: {} };
+const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const H = () => ({ 'Content-Type': 'application/json', 'x-admin-pass': PASS });
+
+async function doLogin() {
+  PASS = document.getElementById('pass').value.trim();
+  const ok = await load(true);
+  if (ok) sessionStorage.setItem('lh-pass', PASS);
+}
+function logout() { sessionStorage.removeItem('lh-pass'); location.reload(); }
+function tab(t) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  ['links', 'orders', 'settings'].forEach(x => document.getElementById('pane-' + x).style.display = x === t ? 'block' : 'none');
+}
+async function load(fromLogin) {
+  try {
+    const r = await fetch(API + '?list=1', { headers: H() });
+    const d = await r.json();
+    if (!d.ok) throw new Error('Wrong password.');
+    DB = d;
+    document.getElementById('login').style.display = 'none';
+    document.getElementById('dash').style.display = 'block';
+    render();
+    return true;
+  } catch (e) {
+    if (fromLogin) { const el = document.getElementById('loginErr'); el.textContent = e.message; el.style.display = 'block'; }
+    return false;
+  }
+}
+async function act(body) {
+  const r = await fetch(API, { method: 'POST', headers: H(), body: JSON.stringify(body) });
+  const d = await r.json();
+  if (!d.ok) { alert(d.error || 'Failed'); return; }
+  load();
+}
+function logoTag(l) {
+  const init = (l.title || 'L').charAt(0).toUpperCase();
+  if (l.logoFile) return `<img src="${API}?logo=${l.id}" alt="">`;
+  if (l.logoUrl) return `<img src="${esc(l.logoUrl)}" alt="" onerror="this.outerHTML='<div class=\\'fb\\'>${init}</div>'">`;
+  return `<div class="fb">${init}</div>`;
+}
+function render() {
+  const now = Date.now();
+  const pend = DB.links.filter(l => l.status === 'pending');
+  const live = DB.links.filter(l => l.status === 'approved');
+  const rej = DB.links.filter(l => l.status === 'rejected');
+  document.getElementById('cPend').textContent = pend.length;
+  document.getElementById('cLive').textContent = live.length;
+  document.getElementById('cOrd').textContent = DB.orders.filter(o => o.status === 'pending').length;
+  const linkRow = (l) => `<div class="arow">${logoTag(l)}
+    <div class="info"><b>${esc(l.title)}</b> <span class="st ${l.status}">${l.status}</span>
+    ${l.featuredUntil > now ? '<span class="st active">Featured till ' + new Date(l.featuredUntil).toLocaleDateString('en-GB') + '</span>' : ''}
+    <small>${esc(l.category)} · ${l.clicks || 0} clicks · ${esc(l.date || '')}${l.contact ? ' · WA ' + esc(l.contact) : ''}</small>
+    <small><a href="${esc(l.url)}" target="_blank" rel="noopener" style="color:var(--lime2)">${esc(l.url)}</a></small>
+    <small>${esc(l.description)}</small></div>
+    <span style="display:flex;gap:7px;flex-wrap:wrap">
+      ${l.status !== 'approved' ? `<button class="abtn ok" onclick="act({action:'approve',id:'${l.id}'})">Approve</button>` : ''}
+      ${l.status === 'approved' ? `<button class="abtn goldb" onclick="feature('${l.id}')">Feature 7d</button><button class="abtn goldb" onclick="act({action:'feature',id:'${l.id}',days:0})">Unfeature</button>` : ''}
+      ${l.status !== 'rejected' ? `<button class="abtn" onclick="act({action:'reject',id:'${l.id}'})">Reject</button>` : ''}
+      <button class="abtn danger" onclick="if(confirm('Delete this link?'))act({action:'delete',id:'${l.id}'})">Delete</button>
+    </span></div>`;
+  document.getElementById('pane-links').innerHTML =
+    (pend.length ? '<h3 style="margin:8px 0 12px">Pending approval</h3>' + pend.map(linkRow).join('') : '') +
+    '<h3 style="margin:16px 0 12px">Live</h3>' + (live.length ? live.map(linkRow).join('') : '<p style="color:var(--mut)">No live links yet.</p>') +
+    (rej.length ? '<h3 style="margin:16px 0 12px">Rejected</h3>' + rej.map(linkRow).join('') : '');
+
+  const ordRow = (o) => {
+    const l = DB.links.find(x => x.id === o.linkId);
+    return `<div class="arow"><div class="info"><b>${esc(o.name)}</b> <span class="st ${o.status}">${o.status}</span>
+      <small>Plan: ${o.plan === 'pinned30' ? 'Pinned 30 days' : 'Featured 7 days'} · Rs ${Number(o.price).toLocaleString()} · ${esc(o.date || '')}</small>
+      <small>WhatsApp: ${esc(o.whatsapp)} · Link: ${l ? esc(l.title) : '(deleted)'}</small></div>
+      <span style="display:flex;gap:7px;flex-wrap:wrap">
+        <button class="abtn" onclick="viewShot('${o.id}')">Screenshot</button>
+        ${o.status === 'pending' ? `<button class="abtn ok" onclick="act({action:'activateOrder',id:'${o.id}'})">Verify & Activate</button><button class="abtn danger" onclick="act({action:'rejectOrder',id:'${o.id}'})">Reject</button>` : ''}
+      </span></div>`;
+  };
+  const po = DB.orders.filter(o => o.status === 'pending');
+  const ao = DB.orders.filter(o => o.status !== 'pending');
+  document.getElementById('pane-orders').innerHTML =
+    (po.length ? po.map(ordRow).join('') : '<p style="color:var(--mut)">No pending orders.</p>') +
+    (ao.length ? '<h3 style="margin:16px 0 12px">History</h3>' + ao.map(ordRow).join('') : '');
+
+  const s = DB.settings || {};
+  document.getElementById('sPayMethod').value = s.payMethod || '';
+  document.getElementById('sPayName').value = s.payName || '';
+  document.getElementById('sPayNumber').value = s.payNumber || '';
+  document.getElementById('sWhatsapp').value = s.whatsapp || '';
+  document.getElementById('sPriceF').value = s.priceFeatured ?? '';
+  document.getElementById('sPriceP').value = s.pricePinned ?? '';
+}
+function feature(id) { act({ action: 'feature', id, days: 7 }); }
+async function viewShot(id) {
+  const r = await fetch(API + '?shot=' + id, { headers: { 'x-admin-pass': PASS } });
+  if (!r.ok) { alert('Screenshot not found'); return; }
+  const b = await r.blob();
+  window.open(URL.createObjectURL(b), '_blank');
+}
+async function saveSettings() {
+  const body = {
+    action: 'saveSettings',
+    payMethod: document.getElementById('sPayMethod').value,
+    payName: document.getElementById('sPayName').value,
+    payNumber: document.getElementById('sPayNumber').value,
+    whatsapp: document.getElementById('sWhatsapp').value.replace(/[^\d]/g, ''),
+    priceFeatured: document.getElementById('sPriceF').value,
+    pricePinned: document.getElementById('sPriceP').value,
+  };
+  const r = await fetch(API, { method: 'POST', headers: H(), body: JSON.stringify(body) });
+  const d = await r.json();
+  const el = document.getElementById('setErr');
+  if (!d.ok) { el.textContent = d.error || 'Failed'; el.style.display = 'block'; return; }
+  el.style.display = 'none'; alert('Settings saved.'); load();
+}
+if (PASS) load();
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paid Promotion Checkout — SIGMA LinkHub</title>
+<meta name="description" content="Get your group or channel link Featured on SIGMA LinkHub. Pay by JazzCash, upload the screenshot, and your listing goes to the top after verification.">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://sigmapack4-design.github.io/linkhub/checkout.html">
+<meta name="theme-color" content="#060805">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
+<div id="chrome-nav"></div>
+
+<main class="wrap formwrap">
+  <div class="fcard">
+    <h1>Featured <span style="color:var(--gold)">checkout</span></h1>
+    <p class="sub">Three steps: pick a plan, send the payment, upload the screenshot. We verify and put your link at the top — within 24 hours.</p>
+
+    <label>1 — Choose your plan</label>
+    <div class="plans">
+      <div class="plan" id="planF" onclick="setPlan('featured7')"><b>Featured</b><div class="p" id="amtF">Rs 500</div><small>7 days at the top + gold badge</small></div>
+      <div class="plan" id="planP" onclick="setPlan('pinned30')"><b>Pinned</b><div class="p" id="amtP">Rs 1,500</div><small>30 days at the top + gold badge</small></div>
+    </div>
+
+    <div id="linkPickWrap">
+      <label>2 — Which link are we promoting?</label>
+      <div id="pickedLink"></div>
+      <div id="newLinkFields">
+        <label>Link name *</label>
+        <input type="text" id="title" maxlength="80" placeholder="e.g. Skardu Travel Lovers">
+        <label>Your link *</label>
+        <input type="url" id="url" placeholder="https://chat.whatsapp.com/…">
+        <label>Platform / category *</label>
+        <select id="category">
+          <option>WhatsApp Group</option><option>WhatsApp Channel</option><option>Telegram</option>
+          <option>YouTube</option><option>TikTok</option><option>Instagram</option><option>Facebook</option>
+          <option>Website</option><option>Other</option>
+        </select>
+        <label>Short description *</label>
+        <textarea id="description" maxlength="220" placeholder="What is this group/channel about?"></textarea>
+        <p class="hint">Your logo is fetched from the link automatically. New links are approved together with your payment.</p>
+      </div>
+    </div>
+
+    <div class="paybox">
+      <h3><span data-ic="wallet"></span> 3 — Send payment here</h3>
+      <div class="payrow"><span>Method</span><b id="payMethod">JazzCash</b></div>
+      <div class="payrow"><span>Account title</span><b id="payName">—</b></div>
+      <div class="payrow"><span>Number</span><span><b id="payNumber">—</b> <button type="button" class="copybtn" onclick="copyNum()">Copy</button></span></div>
+      <div class="payrow"><span>Amount</span><b id="payAmount">Rs 500</b></div>
+    </div>
+
+    <form id="f" novalidate>
+      <label>Your name *</label>
+      <input type="text" id="name" maxlength="60" placeholder="Your full name">
+      <label>Your WhatsApp number *</label>
+      <input type="tel" id="whatsapp" placeholder="03XX XXXXXXX">
+      <label>Payment screenshot *</label>
+      <input type="file" id="shot" accept="image/*">
+      <p class="hint">Upload the JazzCash success screenshot. Activation happens after we match it with your payment.</p>
+      <div class="err" id="err"></div>
+      <button class="btn gold block" type="submit" id="go" style="margin-top:20px">Place Order</button>
+    </form>
+
+    <div class="okbox" id="ok">
+      <b>Order received.</b>
+      <p>We will verify your payment and activate your Featured listing within 24 hours. If anything is unclear, we will message you on the WhatsApp number you gave.</p>
+      <a class="btn" href="index.html">Back to Home</a>
+      <a class="btn ghost" id="waBtn" href="#" target="_blank" rel="noopener" style="margin-left:8px">Message Us on WhatsApp</a>
+    </div>
+  </div>
+</main>
+
+<div id="chrome-foot"></div>
+<script src="icons.js?v=1"></script>
+<script>
+const API = "https://tallu-broq-api.vercel.app/api/linkhub";
+mountChrome('pricing');
+document.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = I[el.dataset.ic] || ''; el.style.display = 'inline-flex'; });
+
+const qs = new URLSearchParams(location.search);
+let plan = qs.get('plan') === 'pinned30' ? 'pinned30' : 'featured7';
+let linkId = qs.get('link') || '';
+let settings = { priceFeatured: 500, pricePinned: 1500, payMethod: 'JazzCash', payName: '', payNumber: '', whatsapp: '' };
+let shotData = "";
+
+function price() { return plan === 'pinned30' ? settings.pricePinned : settings.priceFeatured; }
+function setPlan(p) {
+  plan = p;
+  document.getElementById('planF').classList.toggle('sel', p === 'featured7');
+  document.getElementById('planP').classList.toggle('sel', p === 'pinned30');
+  document.getElementById('payAmount').textContent = 'Rs ' + Number(price()).toLocaleString();
+}
+function copyNum() {
+  navigator.clipboard && navigator.clipboard.writeText(settings.payNumber);
+}
+function compress(file, max, q, cb) {
+  const img = new Image();
+  img.onload = () => {
+    const s = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(img.src);
+    cb(c.toDataURL('image/jpeg', q));
+  };
+  img.src = URL.createObjectURL(file);
+}
+document.getElementById('shot').addEventListener('change', (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  compress(file, 1000, 0.8, (d) => { shotData = d; });
+});
+
+fetch(API).then(r => r.json()).then(d => {
+  if (d.settings) settings = { ...settings, ...d.settings };
+  document.getElementById('amtF').textContent = 'Rs ' + Number(settings.priceFeatured).toLocaleString();
+  document.getElementById('amtP').textContent = 'Rs ' + Number(settings.pricePinned).toLocaleString();
+  document.getElementById('payMethod').textContent = settings.payMethod;
+  document.getElementById('payName').textContent = settings.payName;
+  document.getElementById('payNumber').textContent = settings.payNumber;
+  document.getElementById('waBtn').href = 'https://wa.me/' + settings.whatsapp;
+  setPlan(plan);
+  if (linkId) {
+    const l = (d.links || []).find(x => x.id === linkId);
+    if (l) {
+      document.getElementById('newLinkFields').style.display = 'none';
+      document.getElementById('pickedLink').innerHTML = `<div class="minirow" style="margin-top:6px">${miniLogoHTML(l, API)}<div class="t"><b>${l.title.replace(/</g, '&lt;')}</b><small>${l.category} — this listing will be Featured</small></div></div>`;
+    } else { linkId = ''; }
+  }
+}).catch(() => setPlan(plan));
+
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = document.getElementById('err'); err.style.display = 'none';
+  const btn = document.getElementById('go'); btn.disabled = true; btn.textContent = 'Placing order…';
+  const body = {
+    action: 'order', plan, linkId,
+    name: document.getElementById('name').value,
+    whatsapp: document.getElementById('whatsapp').value,
+    screenshot: shotData,
+  };
+  if (!linkId) {
+    body.title = document.getElementById('title').value;
+    body.url = document.getElementById('url').value;
+    body.category = document.getElementById('category').value;
+    body.description = document.getElementById('description').value;
+  }
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'Something went wrong.');
+    document.getElementById('f').style.display = 'none';
+    document.getElementById('ok').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (ex) {
+    err.textContent = ex.message; err.style.display = 'block';
+    btn.disabled = false; btn.textContent = 'Place Order';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Submit Your Link Free — SIGMA LinkHub</title>
+<meta name="description" content="Submit your WhatsApp group, channel, Telegram, YouTube, TikTok, Instagram or Facebook link for free promotion. Your logo is added automatically. Reviewed and live within 24 hours.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://sigmapack4-design.github.io/linkhub/submit.html">
+<meta property="og:title" content="Submit Your Link Free — SIGMA LinkHub">
+<meta property="og:description" content="Free promotion for your group or channel link. Logo added automatically.">
+<meta property="og:url" content="https://sigmapack4-design.github.io/linkhub/submit.html">
+<meta name="theme-color" content="#060805">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
+<div id="chrome-nav"></div>
+
+<main class="wrap formwrap">
+  <div class="fcard">
+    <h1>Submit your link — <span style="color:var(--lime)">free</span></h1>
+    <p class="sub">Fill this in once. We review every submission by hand and publish clean links within 24 hours. Your logo is fetched from your link automatically — or upload your own below.</p>
+    <form id="f" novalidate>
+      <label>Link name *</label>
+      <input type="text" id="title" maxlength="80" placeholder="e.g. Skardu Travel Lovers" required>
+      <label>Your link *</label>
+      <input type="url" id="url" placeholder="https://chat.whatsapp.com/…" required>
+      <p class="hint">WhatsApp group/channel invite link, Telegram, YouTube, TikTok, Instagram, Facebook or any website link.</p>
+      <label>Platform / category *</label>
+      <select id="category">
+        <option>WhatsApp Group</option><option>WhatsApp Channel</option><option>Telegram</option>
+        <option>YouTube</option><option>TikTok</option><option>Instagram</option><option>Facebook</option>
+        <option>Website</option><option>Other</option>
+      </select>
+      <label>Short description *</label>
+      <textarea id="description" maxlength="220" placeholder="What is this group/channel about? Who should join?"></textarea>
+      <label>Your WhatsApp number <small>(optional — only used if we need to reach you)</small></label>
+      <input type="tel" id="contact" placeholder="03XX XXXXXXX">
+      <label>Logo <small>(optional)</small></label>
+      <input type="file" id="logoFile" accept="image/*">
+      <div class="logoprev" id="logoPrev" style="display:none"></div>
+      <p class="hint">No logo? Leave it empty — we pull the logo from your link's public preview automatically when you submit.</p>
+      <div class="err" id="err"></div>
+      <button class="btn block" type="submit" id="go" style="margin-top:20px">Submit for Free Listing</button>
+      <p class="hint" style="text-align:center;margin-top:12px">Want the top spot instead? <a href="checkout.html" style="color:var(--gold);font-weight:700">Go Featured →</a></p>
+    </form>
+    <div class="okbox" id="ok">
+      <b>Submitted — thank you.</b>
+      <p id="okMsg">Your link is in the review queue. Once approved it will appear in the directory, usually within 24 hours.</p>
+      <a class="btn" href="index.html#directory">View the Directory</a>
+      <a class="btn gold" href="checkout.html" id="okFeat" style="margin-left:8px">Get Featured Instead</a>
+    </div>
+  </div>
+</main>
+
+<div id="chrome-foot"></div>
+<script src="icons.js?v=1"></script>
+<script>
+const API = "https://tallu-broq-api.vercel.app/api/linkhub";
+mountChrome('submit');
+let logoData = "";
+function compress(file, max, q, cb) {
+  const img = new Image();
+  img.onload = () => {
+    const s = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(img.src);
+    cb(c.toDataURL('image/jpeg', q));
+  };
+  img.src = URL.createObjectURL(file);
+}
+document.getElementById('logoFile').addEventListener('change', (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  compress(file, 300, 0.85, (d) => {
+    logoData = d;
+    const p = document.getElementById('logoPrev');
+    p.style.display = 'flex';
+    p.innerHTML = `<img src="${d}" alt="logo preview"><p class="hint" style="margin:0">This logo will be used on your listing.</p>`;
+  });
+});
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = document.getElementById('err'); err.style.display = 'none';
+  const btn = document.getElementById('go'); btn.disabled = true; btn.textContent = 'Submitting…';
+  const body = {
+    action: 'submit',
+    title: document.getElementById('title').value,
+    url: document.getElementById('url').value,
+    category: document.getElementById('category').value,
+    description: document.getElementById('description').value,
+    contact: document.getElementById('contact').value,
+    logo: logoData,
+  };
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'Something went wrong.');
+    document.getElementById('f').style.display = 'none';
+    const ok = document.getElementById('ok'); ok.style.display = 'block';
+    if (d.logoFound) document.getElementById('okMsg').textContent = 'Your link is in the review queue — and good news, we found your logo automatically. Once approved, your listing goes live with it, usually within 24 hours.';
+    document.getElementById('okFeat').href = 'checkout.html?link=' + d.id;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (ex) {
+    err.textContent = ex.message; err.style.display = 'block';
+    btn.disabled = false; btn.textContent = 'Submit for Free Listing';
+  }
+});
+</script>
+</body>
+</html>

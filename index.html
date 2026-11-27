@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
@@ -153,7 +153,7 @@ const FAQS = [
   ['Can I change or remove my listing later?', 'Yes — message us on WhatsApp with your listing name and we will update or remove it.'],
 ];
 document.getElementById('faqList').innerHTML = FAQS.map(f => `
-  <details style="background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:16px 19px;margin-bottom:10px">
+  <details style="background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:20px 22px;margin-bottom:13px">
     <summary style="cursor:pointer;font-weight:700;font-size:15px">${f[0]}</summary>
     <p style="color:var(--mut);font-size:14px;line-height:1.65;margin-top:9px">${f[1]}</p>
   </details>`).join('');

@@ -41,6 +41,23 @@ nav{position:sticky;top:0;z-index:60;backdrop-filter:blur(16px);background:rgba(
 .mmenu a:last-child{border:0}
 @media(max-width:860px){.navlinks{display:none}.burger{display:flex}.navcta .btn{padding:10px 15px;font-size:13px;white-space:nowrap}.logo{font-size:18px}.logo .mark{width:30px;height:30px}}
 @media(max-width:380px){.navcta .btn{padding:9px 12px;font-size:12.5px}}
+@media(max-width:520px){.navcta .btn{display:none}.nav{gap:8px}}
+img{max-width:100%}
+.backlink{display:inline-flex;align-items:center;gap:8px;color:var(--lime2);font-weight:700;font-size:14px;margin-bottom:16px;padding:9px 15px;border:1px solid var(--line2);border-radius:999px;background:var(--panel)}
+.backlink svg{width:16px;height:16px}
+.backlink:hover{border-color:var(--lime)}
+.tile.noimg{background:radial-gradient(300px 160px at 80% -20%,rgba(56,189,248,.35),transparent 65%),radial-gradient(260px 150px at 10% 115%,rgba(163,230,53,.28),transparent 60%),#0a1216}
+.tile .bigic{position:absolute;right:12px;top:10px;color:rgba(255,255,255,.16)}
+.tile .bigic svg{width:74px;height:74px}
+@media(max-width:620px){
+  section{padding:42px 0 4px}
+  .grid3{gap:15px}.cattiles{gap:11px}.tile{height:126px}
+  .hero{gap:28px;padding-top:34px}
+  .steps{gap:13px}.shead{margin-bottom:17px}
+  .filters{margin:16px 0 18px}
+  .cta{padding:34px 18px;margin:44px 0 52px}
+  .price{padding:23px}
+}
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,var(--lime),#65a30d);color:#0c1703;font-weight:800;padding:12px 24px;border-radius:999px;border:0;cursor:pointer;font-size:14.5px;box-shadow:0 0 26px rgba(163,230,53,.30);transition:.25s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(163,230,53,.5)}

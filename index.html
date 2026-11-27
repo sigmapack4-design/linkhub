@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
@@ -128,22 +128,20 @@
 <div id="chrome-foot"></div>
 <div id="cookieBar"></div>
 
-<script src="icons.js?v=1"></script>
+<script src="icons.js?v=2"></script>
 <script>
 const API = "https://tallu-broq-api.vercel.app/api/linkhub";
 mountChrome('directory');
 document.getElementById('searchIc').innerHTML = I.search;
 document.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = I[el.dataset.ic] || ''; el.style.display = 'inline-flex'; });
 
-const CATS = [
-  { name: 'WhatsApp Group', img: 'https://picsum.photos/seed/linkhub-wa/640/400' },
-  { name: 'WhatsApp Channel', img: 'https://picsum.photos/seed/linkhub-wac/640/400' },
-  { name: 'Telegram', img: 'https://picsum.photos/seed/linkhub-tg/640/400' },
-  { name: 'YouTube', img: 'https://picsum.photos/seed/linkhub-yt/640/400' },
-  { name: 'TikTok', img: 'https://picsum.photos/seed/linkhub-tt/640/400' },
-  { name: 'Instagram', img: 'https://picsum.photos/seed/linkhub-ig/640/400' },
-  { name: 'Facebook', img: 'https://picsum.photos/seed/linkhub-fb/640/400' },
+const TILECATS = [
+  { name: 'WhatsApp Group', img: 'img/cat-whatsapp.jpg' },
+  { name: 'Telegram', img: '' },
+  { name: 'YouTube', img: 'img/cat-youtube.jpg' },
+  { name: 'TikTok', img: 'img/cat-tiktok.jpg' },
 ];
+const ALLCATS = ['WhatsApp Group', 'WhatsApp Channel', 'Telegram', 'YouTube', 'TikTok', 'Instagram', 'Facebook', 'Website', 'Other'];
 const FAQS = [
   ['How do I promote my WhatsApp group for free?', 'Open the Submit page, enter your group name, invite link, category and a short description. Your link is reviewed by hand and goes live in the free directory, usually within 24 hours.'],
   ['Does LinkHub fetch my logo automatically?', 'Yes. When you submit, LinkHub reads the public preview image of your group, channel or page and shows it on your listing. You can also upload your own logo on the submit form instead.'],
@@ -172,14 +170,18 @@ function cardHTML(l) {
     <a class="promo" href="checkout.html?link=${l.id}" title="Promote this link">${I.bolt}</a></div></article>`;
 }
 function renderCats() {
-  document.getElementById('cattiles').innerHTML = CATS.map(c => {
+  document.getElementById('cattiles').innerHTML = TILECATS.map(c => {
     const n = ALL.filter(l => l.category === c.name).length;
-    return `<div class="tile${activeCat === c.name ? ' on' : ''}" onclick="setCat('${c.name}')">
-      <img src="${c.img}" alt="${c.name} promotion" loading="lazy" onerror="this.remove()">
+    const media = c.img
+      ? `<img src="${c.img}" alt="${c.name} promotion" loading="lazy" onerror="this.remove()">`
+      : `<span class="bigic">${brandIcon(c.name)}</span>`;
+    return `<div class="tile${c.img ? '' : ' noimg'}${activeCat === c.name ? ' on' : ''}" onclick="setCat('${c.name}')">
+      ${media}
       <div class="ov"><b>${brandIcon(c.name)} ${c.name}</b><small>${n} live listing${n === 1 ? '' : 's'}</small></div></div>`;
   }).join('');
   document.getElementById('filterBtns').innerHTML =
-    `<button class="fbtn${activeCat === 'All' ? ' on' : ''}" onclick="setCat('All')">All platforms</button>`;
+    `<button class="fbtn${activeCat === 'All' ? ' on' : ''}" onclick="setCat('All')">All</button>` +
+    ALLCATS.map(c => `<button class="fbtn${activeCat === c ? ' on' : ''}" onclick="setCat('${c}')">${c}</button>`).join('');
 }
 function setCat(c) { activeCat = c; renderCats(); renderGrid(); }
 function renderGrid() {

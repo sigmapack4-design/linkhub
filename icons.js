@@ -38,7 +38,14 @@ const I = {
   wallet: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>',
   upload: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>',
   chart: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></svg>',
+  x: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+  back: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>',
 };
+function toggleMenu(btn) {
+  const mm = document.getElementById('mm');
+  const open = mm.classList.toggle('open');
+  if (btn) btn.innerHTML = open ? I.x : I.menu;
+}
 function logoHTML(l, apiBase) {
   const init = (l.title || 'L').trim().charAt(0).toUpperCase();
   if (l.logo && l.logo.startsWith('logo:')) return `<img class="logo" src="${apiBase}?logo=${l.id}" alt="" loading="lazy" onerror="this.outerHTML='<div class=\\'fb\\'>${init}</div>'">`;
@@ -62,10 +69,14 @@ const NAV = (active) => `
   </div>
   <div class="navcta">
     <a class="btn" href="submit.html">Add Your Link</a>
-    <button class="burger" onclick="document.getElementById('mm').classList.toggle('open')" aria-label="Menu">${I.menu}</button>
+    <button class="burger" id="burgerBtn" onclick="toggleMenu(this)" aria-label="Menu">${I.menu}</button>
   </div>
 </div>
 <div class="mmenu" id="mm">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:2px 4px 10px">
+    <b style="font-family:'Space Grotesk'">Menu</b>
+    <button onclick="toggleMenu(document.getElementById('burgerBtn'))" aria-label="Close menu" style="background:rgba(255,255,255,.06);border:1px solid var(--line2);border-radius:9px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--txt);cursor:pointer">${I.x}</button>
+  </div>
   <a href="index.html#featured">Featured</a>
   <a href="index.html#directory">Directory</a>
   <a href="index.html#pricing">Pricing</a>

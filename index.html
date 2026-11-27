@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
@@ -261,16 +261,16 @@ fetch(API).then(r => r.json()).then(d => {
 </script>
 <script>
 const SIGMA_CHANNELS = [
-  { name: "SIGMA Channel 01", initials: "S1", img: "img/ch-1.jpg", url: "https://whatsapp.com/channel/0029VbE0bx5BKfhvceuZrE1I" },
-  { name: "SIGMA Channel 02", initials: "S2", img: "img/ch-2.jpg", url: "https://whatsapp.com/channel/0029Vb8pZZq0wajvQilzCJ3s" },
-  { name: "SIGMA Official", initials: "SO", img: "img/ch-3.jpg", url: "https://whatsapp.com/channel/0029VbDH7U29xVJnMUF8DK30" },
-  { name: "SIGMA Channel 04", initials: "S4", img: "img/ch-4.jpg", url: "https://whatsapp.com/channel/0029VbDPexY002TDec" }
+  { name: "SIGMA (LWS)", initials: "SL", img: "img/ch-1.jpg", fol: "615 followers", desc: "Free courses, methods, tricks and job updates.", url: "https://whatsapp.com/channel/0029VbE0bx5BKfhvceuZrE1I" },
+  { name: "SIGMA LWS - Jobs Updates", initials: "SJ", img: "img/ch-2.jpg", fol: "123 followers", desc: "Latest job updates and openings, posted daily.", url: "https://whatsapp.com/channel/0029Vb8pZZq0wajvQilzCJ3s" },
+  { name: "GB Adventure", initials: "GB", img: "img/ch-3.jpg", fol: "27 followers", desc: "Travel With Sawan Baltistani - tours, travel updates and offers from Gilgit-Baltistan.", url: "https://whatsapp.com/channel/0029VbDH7U29xVJnMUF8DK30" }
 ];
 document.getElementById("sigmaChannelGrid").innerHTML = SIGMA_CHANNELS.map(c => `
   <article class="sigma-channel reveal">
     <div class="sigma-channel-logo">${c.initials}<img src="${c.img}" alt="${c.name} logo" loading="lazy" onerror="this.remove()"></div>
     <h3>${c.name}</h3>
-    <p>Join our WhatsApp community and stay connected.</p>
+    <div class="chfol">${c.fol}</div>
+    <p>${c.desc}</p>
     <a class="sigma-follow" href="${c.url}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="${P.whatsapp}"/></svg>Follow Channel</a>
   </article>`).join("");
 if (typeof revealInit === "function") revealInit();

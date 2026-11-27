@@ -203,7 +203,8 @@ section{padding:66px 0 10px}
 /* sigma channels */
 .sigma-channels .kicker{justify-content:center}
 .sigma-channels .kicker::after{content:"";width:22px;height:2px;background:var(--lime)}
-.sigma-channel-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.sigma-channel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1020px;margin:0 auto}
+.chfol{font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--lime2);margin:-3px 0 9px}
 .sigma-channel{position:relative;overflow:hidden;text-align:center;padding:30px 18px;border:1px solid rgba(0,230,118,.2);border-radius:23px;background:rgba(255,255,255,.035);backdrop-filter:blur(14px);transition:.35s ease}
 .sigma-channel:hover{transform:translateY(-9px);border-color:#00e676;box-shadow:0 15px 40px rgba(0,230,118,.13)}
 .sigma-channel-logo{position:relative;width:76px;height:76px;margin:0 auto 17px;border-radius:23px;display:grid;place-items:center;color:#00e676;background:rgba(0,230,118,.12);border:1px solid rgba(0,230,118,.3);font-size:27px;font-weight:800;font-family:"Space Grotesk";box-shadow:0 0 25px rgba(0,230,118,.08);overflow:hidden}

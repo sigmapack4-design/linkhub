@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIGMA LinkHub — Free & Paid Promotion for Groups, Channels & Creators</title>
+<meta name="description" content="Submit your WhatsApp group, channel, Telegram, YouTube or TikTok link for free promotion. Get featured with paid promotion and grow faster.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050807;--bg2:#0a0f0c;--card:rgba(255,255,255,.04);--line:rgba(0,255,140,.16);--green:#00e676;--green2:#00ffa3;--gold:#ffc531;--txt:#eafff3;--mut:#8fa89b;--r:18px}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,.logo{font-family:"Space Grotesk",Inter,sans-serif}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+/* ambient background */
+.bgfx{position:fixed;inset:0;z-index:-2;background:radial-gradient(900px 500px at 15% -5%,rgba(0,230,118,.14),transparent 60%),radial-gradient(800px 480px at 90% 10%,rgba(0,255,163,.09),transparent 60%),radial-gradient(700px 600px at 50% 110%,rgba(0,230,118,.07),transparent 60%),var(--bg)}
+.grid{position:fixed;inset:0;z-index:-1;background-image:linear-gradient(rgba(0,255,140,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,140,.045) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 75%)}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);z-index:-1;opacity:.5;animation:float 11s ease-in-out infinite}
+.orb.a{width:340px;height:340px;background:#00e67633;top:-90px;left:-70px}
+.orb.b{width:260px;height:260px;background:#00ffa326;top:32%;right:-90px;animation-delay:-5s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(34px)}}
+/* nav */
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(5,8,7,.72);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:66px}
+.logo{font-size:22px;font-weight:700;letter-spacing:.4px}
+.logo b{color:var(--green)}
+.logo .dot{color:var(--gold)}
+.navlinks{display:flex;gap:26px;font-size:14.5px;color:var(--mut);font-weight:600}
+.navlinks a:hover{color:var(--green2)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--green),#00b248);color:#02130a;font-weight:800;padding:11px 22px;border-radius:999px;border:0;cursor:pointer;font-size:14.5px;box-shadow:0 0 24px rgba(0,230,118,.35);transition:.25s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 38px rgba(0,230,118,.55)}
+.btn.ghost{background:transparent;color:var(--green2);border:1px solid var(--line);box-shadow:none}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#ff9d00);color:#241a00;box-shadow:0 0 24px rgba(255,197,49,.35)}
+@media(max-width:760px){.navlinks{display:none}}
+/* hero */
+.hero{padding:84px 0 30px;text-align:center;position:relative}
+.pill{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--card);padding:7px 16px;border-radius:999px;font-size:13px;color:var(--green2);font-weight:700;letter-spacing:.4px}
+.pill .live{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,230,118,.5)}100%{box-shadow:0 0 0 9px rgba(0,230,118,0)}}
+.hero h1{font-size:clamp(38px,6.4vw,68px);line-height:1.06;font-weight:700;margin:22px auto 16px;max-width:880px}
+.hero h1 .g{background:linear-gradient(92deg,var(--green2),var(--green) 55%,#7dffb0);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.hero p{color:var(--mut);font-size:17.5px;max-width:640px;margin:0 auto 30px;line-height:1.65}
+.searchbar{max-width:640px;margin:0 auto;display:flex;gap:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:7px;backdrop-filter:blur(10px);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.searchbar input{flex:1;background:transparent;border:0;outline:0;color:var(--txt);font-size:15.5px;padding:0 16px;font-family:Inter}
+.searchbar input::placeholder{color:#6d8477}
+.stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:44px auto 6px;max-width:860px}
+.stat{flex:1;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 10px;backdrop-filter:blur(8px)}
+.stat .n{font-family:"Space Grotesk";font-size:30px;font-weight:700;color:var(--green2)}
+.stat .l{font-size:12.5px;color:var(--mut);font-weight:600;letter-spacing:.6px;text-transform:uppercase;margin-top:3px}
+/* marquee */
+.marquee{overflow:hidden;margin:38px 0 4px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mtrack{display:flex;gap:12px;width:max-content;animation:scroll 30s linear infinite}
+.marquee:hover .mtrack{animation-play-state:paused}
+@keyframes scroll{to{transform:translateX(-50%)}}
+.mchip{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);padding:9px 18px;border-radius:999px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.mchip i{width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block}
+/* sections */
+section{padding:56px 0 8px}
+.shead{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.shead h2{font-size:clamp(26px,3.6vw,36px);font-weight:700}
+.shead h2 span{color:var(--green)}
+.shead p{color:var(--mut);font-size:14.5px;margin-top:5px}
+.cats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.cat{padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:700;color:var(--mut);cursor:pointer;transition:.2s}
+.cat:hover{color:var(--txt);border-color:var(--green)}
+.cat.on{background:linear-gradient(135deg,var(--green),#00b248);color:#02130a;border-color:transparent;box-shadow:0 0 20px rgba(0,230,118,.35)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:920px){.grid3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.grid3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;backdrop-filter:blur(10px);transition:.25s;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-5px);border-color:rgba(0,255,140,.45);box-shadow:0 22px 44px rgba(0,0,0,.5),0 0 26px rgba(0,230,118,.12)}
+.card .top{display:flex;align-items:center;gap:13px;margin-bottom:12px}
+.avatar{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:"Space Grotesk";font-weight:700;font-size:19px;color:#02130a;background:linear-gradient(135deg,var(--green2),#00b248);flex-shrink:0}
+.card h3{font-size:16.5px;line-height:1.3}
+.tag{font-size:11px;font-weight:800;letter-spacing:.7px;color:var(--green2);text-transform:uppercase}
+.card p{color:var(--mut);font-size:13.8px;line-height:1.55;min-height:42px}
+.meta{display:flex;gap:14px;font-size:12.5px;color:var(--mut);margin:13px 0 15px;font-weight:600}
+.join{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px;border-radius:12px;background:rgba(0,230,118,.12);border:1px solid var(--line);color:var(--green2);font-weight:800;font-size:14px;transition:.2s}
+.join:hover{background:var(--green);color:#02130a}
+.card.featured{border-color:rgba(255,197,49,.55);background:linear-gradient(180deg,rgba(255,197,49,.07),rgba(255,255,255,.03))}
+.card.featured .avatar{background:linear-gradient(135deg,var(--gold),#ff9d00)}
+.badge{position:absolute;top:14px;right:-34px;transform:rotate(38deg);background:linear-gradient(135deg,var(--gold),#ff9d00);color:#241a00;font-size:10.5px;font-weight:800;letter-spacing:1px;padding:5px 40px}
+.card.featured .join{background:rgba(255,197,49,.14);border-color:rgba(255,197,49,.4);color:var(--gold)}
+.card.featured .join:hover{background:var(--gold);color:#241a00}
+/* pricing */
+.price{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px;text-align:center;backdrop-filter:blur(10px);transition:.25s;position:relative}
+.price:hover{transform:translateY(-5px)}
+.price.pop{border-color:rgba(255,197,49,.6);box-shadow:0 0 34px rgba(255,197,49,.14)}
+.price h3{font-size:19px;margin-bottom:6px}
+.price .amt{font-family:"Space Grotesk";font-size:42px;font-weight:700;margin:12px 0 4px}
+.price .amt small{font-size:15px;color:var(--mut)}
+.price ul{list-style:none;text-align:left;margin:18px 0 22px;display:grid;gap:9px;font-size:14px;color:var(--mut)}
+.price ul li::before{content:"✓ ";color:var(--green);font-weight:800}
+.price.pop ul li::before{color:var(--gold)}
+/* steps + cta */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.step .num{font-family:"Space Grotesk";font-size:34px;font-weight:700;color:transparent;-webkit-text-stroke:1.4px var(--green)}
+.step h3{margin:10px 0 7px;font-size:17px}
+.step p{color:var(--mut);font-size:14px;line-height:1.6}
+.cta{margin:60px 0 70px;background:linear-gradient(135deg,rgba(0,230,118,.14),rgba(0,255,163,.05));border:1px solid var(--line);border-radius:26px;padding:46px 28px;text-align:center;position:relative;overflow:hidden}
+.cta h2{font-size:clamp(26px,4vw,38px);margin-bottom:12px}
+.cta p{color:var(--mut);margin-bottom:24px;font-size:15.5px}
+footer{border-top:1px solid var(--line);padding:26px 0 34px;color:var(--mut);font-size:13.5px;text-align:center}
+.reveal{opacity:0;transform:translateY(26px);transition:.7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="bgfx"></div><div class="grid"></div><div class="orb a"></div><div class="orb b"></div>
+
+<nav><div class="wrap nav">
+  <a class="logo" href="#">SIGMA <b>LinkHub</b><span class="dot">.</span></a>
+  <div class="navlinks"><a href="#featured">Featured</a><a href="#links">All Links</a><a href="#pricing">Paid Promotion</a><a href="#how">How It Works</a></div>
+  <a class="btn" href="#submit">+ Add Your Link — FREE</a>
+</div></nav>
+
+<header class="hero wrap">
+  <span class="pill"><span class="live"></span> 128+ LINKS LIVE RIGHT NOW</span>
+  <h1>Grow Your Group.<br><span class="g">Get Discovered Free.</span></h1>
+  <p>Pakistan's promotion hub for WhatsApp groups &amp; channels, Telegram, YouTube and TikTok. Submit your link free — or go <b style="color:var(--gold)">Featured</b> and grow 10x faster.</p>
+  <div class="searchbar"><input id="q" type="text" placeholder="Search groups, channels, niches… (e.g. earning, study, funny)"><button class="btn" onclick="doSearch()">Search</button></div>
+  <div class="stats">
+    <div class="stat"><div class="n" data-count="128">0</div><div class="l">Active Links</div></div>
+    <div class="stat"><div class="n" data-count="12">0</div><div class="l">Categories</div></div>
+    <div class="stat"><div class="n" data-count="3400">0</div><div class="l">Daily Visitors</div></div>
+    <div class="stat"><div class="n" data-count="100">0</div><div class="l">% Free To Join</div></div>
+  </div>
+  <div class="marquee"><div class="mtrack" id="mtrack"></div></div>
+</header>
+
+<section class="wrap" id="featured">
+  <div class="shead"><div><h2>⭐ Featured <span>Promotions</span></h2><p>Paid placements — top of the page, seen by every visitor.</p></div><a class="btn gold" href="#pricing">Get Featured →</a></div>
+  <div class="grid3" id="featuredGrid"></div>
+</section>
+
+<section class="wrap" id="links">
+  <div class="shead"><div><h2>🔥 Trending <span>Links</span></h2><p>Free community submissions — approved by our team.</p></div></div>
+  <div class="cats" id="cats"></div>
+  <div class="grid3" id="linkGrid"></div>
+</section>
+
+<section class="wrap" id="pricing">
+  <div class="shead"><div><h2>💰 Paid <span>Promotion</span></h2><p>Free listing hamesha rahega. Featured = zyada members, zyada fast.</p></div></div>
+  <div class="grid3">
+    <div class="price reveal"><h3>FREE</h3><div class="amt">Rs 0</div><small style="color:var(--mut)">forever</small>
+      <ul><li>Directory listing</li><li>Category page par jagah</li><li>Approval 24 ghante ma</li></ul>
+      <a class="btn ghost" href="#submit" style="width:100%;justify-content:center">Submit Free</a></div>
+    <div class="price pop reveal"><div class="badge" style="top:16px;right:-30px">POPULAR</div><h3>FEATURED</h3><div class="amt">Rs 500<small> / 7 days</small></div><small style="color:var(--mut)">sab se zyada join yahi se</small>
+      <ul><li>Homepage top section</li><li>Gold Featured badge</li><li>Search ma sab se upar</li><li>7 din full promotion</li></ul>
+      <a class="btn gold" href="#submit" style="width:100%;justify-content:center">Go Featured</a></div>
+    <div class="price reveal"><h3>PINNED</h3><div class="amt">Rs 1,500<small> / 30 days</small></div><small style="color:var(--mut)">poora mahina top par</small>
+      <ul><li>30 din pinned placement</li><li>Homepage + category dono top</li><li>Gold badge + priority support</li></ul>
+      <a class="btn ghost" href="#submit" style="width:100%;justify-content:center">Pin My Link</a></div>
+  </div>
+</section>
+
+<section class="wrap" id="how">
+  <div class="shead"><div><h2>How It <span>Works</span></h2></div></div>
+  <div class="steps">
+    <div class="step reveal"><div class="num">01</div><h3>Submit Your Link</h3><p>Group, channel ya page ka link, naam aur category bhejo. Free submission — koi account nahi chahiye.</p></div>
+    <div class="step reveal"><div class="num">02</div><h3>Team Approval</h3><p>Har link check hota hai — spam aur ghalat content reject. Approved link 24 ghante ma live.</p></div>
+    <div class="step reveal"><div class="num">03</div><h3>Members Aana Shuru</h3><p>Hazaaron daily visitors tumhara link dekhte hain. Featured lo to growth aur tez.</p></div>
+  </div>
+  <div class="cta reveal" id="submit">
+    <h2>Ready to grow? Pehla link <span style="color:var(--green2)">bilkul free</span> hai.</h2>
+    <p>Abhi apna group ya channel submit karo — ya Featured le kar seedha top par aao.</p>
+    <a class="btn" href="#links" style="font-size:16px;padding:14px 32px">+ Submit Your Link — FREE</a>
+    <a class="btn gold" href="#pricing" style="font-size:16px;padding:14px 32px;margin-left:8px">Paid Promotion</a>
+  </div>
+</section>
+
+<footer><div class="wrap">© 2026 SIGMA LinkHub — Free &amp; Paid Promotion Platform · Har link team-approved · Spam = permanent ban</div></footer>
+
+<script>
+const LINKS=[
+ {n:"SIGMA (LWS) — Free Courses",c:"WhatsApp Channel",d:"Free courses, methods, tricks aur jobs — roz nayi updates.",m:"12.4K members",u:"https://whatsapp.com/channel/0029VbE0bx5BKfhvceuZrE1I",f:1},
+ {n:"MAKE MONEY ONLINE",c:"WhatsApp Group",d:"Online earning tips, methods aur daily opportunities.",m:"980 members",u:"https://chat.whatsapp.com/EmObohdtEIJDoW13YlfYWu",f:1},
+ {n:"GB Adventure — Travel Pakistan",c:"WhatsApp Channel",d:"Hunza, Skardu, Naran tours — best packages aur live updates.",m:"3.1K followers",u:"https://whatsapp.com/channel/0029VbE0bx5BKfhvceuZrE1I",f:1},
+ {n:"CHILL MASTI",c:"WhatsApp Group",d:"Fun, chatting aur naye dost — active community 24/7.",m:"750 members",u:"https://chat.whatsapp.com/I9AH6veIFkD3cCyEDKpNW5"},
+ {n:"Friendship Group",c:"WhatsApp Group",d:"Duniya bhar se naye dost banao — friendly mahol.",m:"620 members",u:"https://chat.whatsapp.com/GpF7c121BxPIgZuWFoXOEv"},
+ {n:"The Strangers",c:"WhatsApp Group",d:"Random chats, memes aur late-night talks.",m:"540 members",u:"https://chat.whatsapp.com/HtcjFRjKq0bI4SahZv92mz"},
+ {n:"AF ROYAL HUB",c:"WhatsApp Group",d:"Gaming, fun aur community events rozana.",m:"890 members",u:"https://chat.whatsapp.com/FywLoMObafbBrZutvU5OeT"},
+ {n:"Yaaran Da Tashan",c:"WhatsApp Group",d:"Punjabi doston ka apna adda — full tashan.",m:"430 members",u:"https://chat.whatsapp.com/BrnWyaBXxHq8cGCKQ72MYN"},
+ {n:"Cloud Nine Crews",c:"WhatsApp Group",d:"Positive vibes, music aur friendly crew.",m:"380 members",u:"https://chat.whatsapp.com/Dr746jxDg8aAk7X8iDe8Qp"}
+];
+const CATS=["All","WhatsApp Group","WhatsApp Channel","Telegram","YouTube","TikTok","Instagram","Facebook"];
+let activeCat="All";
+function initials(n){return n.replace(/[^A-Za-z ]/g,"").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"L"}
+function card(l){
+ const f=l.f?'<div class="badge">FEATURED</div>':"";
+ return `<div class="card${l.f?" featured":""}">${f}<div class="top"><div class="avatar">${initials(l.n)}</div><div><div class="tag">${l.c}</div><h3>${l.n}</h3></div></div><p>${l.d}</p><div class="meta"><span>👥 ${l.m}</span><span>✅ Approved</span></div><a class="join" href="${l.u}" target="_blank" rel="noopener">Join Now →</a></div>`;
+}
+function render(){
+ document.getElementById("featuredGrid").innerHTML=LINKS.filter(l=>l.f).map(card).join("");
+ const list=LINKS.filter(l=>activeCat==="All"||l.c===activeCat);
+ document.getElementById("linkGrid").innerHTML=list.length?list.map(card).join(""):'<p style="color:var(--mut)">Is category ma abhi koi link nahi — pehle tum submit karo!</p>';
+ document.getElementById("cats").innerHTML=CATS.map(c=>`<button class="cat${c===activeCat?" on":""}" onclick="setCat('${c}')">${c}</button>`).join("");
+}
+function setCat(c){activeCat=c;render()}
+function doSearch(){const q=document.getElementById("q").value.toLowerCase().trim();if(!q)return;
+ const list=LINKS.filter(l=>(l.n+" "+l.c+" "+l.d).toLowerCase().includes(q));
+ document.getElementById("linkGrid").innerHTML=list.length?list.map(card).join(""):'<p style="color:var(--mut)">Kuch nahi mila — apna link submit karo, pehla tum hi hoge!</p>';
+ document.getElementById("links").scrollIntoView({behavior:"smooth"});}
+document.getElementById("mtrack").innerHTML=(LINKS.concat(LINKS)).map(l=>`<span class="mchip"><i></i>${l.n}</span>`).join("");
+render();
+/* counters */
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,t=+el.dataset.count;let v=0;const step=Math.max(1,Math.round(t/45));const iv=setInterval(()=>{v+=step;if(v>=t){v=t;clearInterval(iv)}el.textContent=v.toLocaleString()+"+"},28);io.unobserve(el)})},{threshold:.5});
+document.querySelectorAll("[data-count]").forEach(el=>io.observe(el));
+/* reveal */
+const ro=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");ro.unobserve(e.target)}})},{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>ro.observe(el));
+</script>
+</body>
+</html>

@@ -68,7 +68,6 @@ const NAV = (active) => `
     <a href="submit.html" class="${active === 'submit' ? 'on' : ''}">Submit</a>
   </div>
   <div class="navcta">
-    <a class="btn" href="submit.html">Add Your Link</a>
     <button class="burger" id="burgerBtn" onclick="toggleMenu(this)" aria-label="Menu">${I.menu}</button>
   </div>
 </div>

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
@@ -18,7 +18,9 @@
 <main class="wrap" style="padding:34px 20px 70px">
   <div id="login" class="fcard" style="max-width:420px;margin:30px auto">
     <h1 style="font-size:24px">LinkHub Admin</h1>
-    <p class="sub">Password se login karein.</p>
+    <p class="sub">Username aur password se login karein.</p>
+    <label>Username</label>
+    <input type="text" id="user" placeholder="Admin username" value="admin">
     <label>Password</label>
     <input type="password" id="pass" placeholder="Admin password">
     <div class="err" id="loginErr"></div>
@@ -38,10 +40,39 @@
     <div class="tabs">
       <button class="tab on" data-tab="links" onclick="tab('links')">Links</button>
       <button class="tab" data-tab="orders" onclick="tab('orders')">Paid Orders</button>
+      <button class="tab" data-tab="traffic" onclick="tab('traffic')">Traffic</button>
       <button class="tab" data-tab="settings" onclick="tab('settings')">Settings</button>
+    </div>
+    <div id="addLinkCard" class="fcard" style="margin-bottom:18px">
+      <b style="font-size:16px">Add a link yourself</b>
+      <p class="hint" style="margin-top:6px">Paste any group / channel / site link — its REAL name and logo are fetched automatically and it goes LIVE instantly.</p>
+      <label>Link *</label><input type="url" id="aUrl" placeholder="https://chat.whatsapp.com/…">
+      <div class="logoprev" id="aPrev" style="display:none"></div>
+      <label>Category</label>
+      <select id="aCat"><option>WhatsApp Group</option><option>WhatsApp Channel</option><option>Telegram</option><option>YouTube</option><option>TikTok</option><option>Instagram</option><option>Facebook</option><option>Website</option><option>Other</option></select>
+      <label>Description <small>(optional)</small></label><input type="text" id="aDesc" maxlength="220" placeholder="Short line about this link">
+      <div class="err" id="aErr"></div>
+      <button class="btn block" style="margin-top:16px" onclick="adminAdd()">Add Link — Go Live</button>
     </div>
     <div id="pane-links"></div>
     <div id="pane-orders" style="display:none"></div>
+    <div id="pane-traffic" style="display:none">
+      <div class="stats" style="max-width:none;margin:6px 0 14px">
+        <div class="stat"><div class="n" id="tOnline">–</div><div class="l">Online now</div></div>
+        <div class="stat"><div class="n" id="tToday">–</div><div class="l">Views today</div></div>
+        <div class="stat"><div class="n" id="t7d">–</div><div class="l">Views — 7 days</div></div>
+      </div>
+      <div class="stats" style="max-width:none;margin:0 0 14px">
+        <div class="stat"><div class="n" id="tTotal">–</div><div class="l">Total views</div></div>
+        <div class="stat"><div class="n" id="tClicks">–</div><div class="l">Link clicks</div></div>
+        <div class="stat"><div class="n" id="tRev">–</div><div class="l">Revenue (Rs)</div></div>
+      </div>
+      <div class="fcard" style="max-width:560px"><b>Top pages today</b>
+        <div id="tPages" style="margin-top:10px;color:var(--mut);font-size:14px;line-height:1.9">—</div>
+        <button class="abtn" style="margin-top:12px" onclick="loadStats()">Refresh traffic</button>
+        <p class="hint">Auto-refreshes every 30 seconds while this tab is open.</p>
+      </div>
+    </div>
     <div id="pane-settings" style="display:none">
       <div class="fcard" style="max-width:560px">
         <label>Payment method</label><input type="text" id="sPayMethod">
@@ -53,29 +84,107 @@
         <div class="err" id="setErr"></div>
         <button class="btn block" style="margin-top:18px" onclick="saveSettings()">Save Settings</button>
       </div>
+      <div class="fcard" style="max-width:560px;margin-top:18px">
+        <b style="font-size:16px">Admin login</b>
+        <p class="hint" style="margin-top:6px">Change your panel username and password. You stay logged in with the new details.</p>
+        <label>New username</label><input type="text" id="sAdminUser">
+        <label>New password</label><input type="password" id="sAdminPass" placeholder="Min 6 characters">
+        <div class="err" id="credErr"></div>
+        <button class="btn block" style="margin-top:18px" onclick="changeCreds()">Update Login</button>
+      </div>
     </div>
   </div>
 </main>
 
 <div id="chrome-foot"></div>
-<script src="icons.js?v=5"></script>
+<script src="icons.js?v=6"></script>
 <script>
 const API = "https://tallu-broq-api.vercel.app/api/linkhub";
 mountChrome('');
 let PASS = sessionStorage.getItem('lh-pass') || '';
+let USER = sessionStorage.getItem('lh-user') || 'admin';
 let DB = { links: [], orders: [], settings: {} };
 const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const H = () => ({ 'Content-Type': 'application/json', 'x-admin-pass': PASS });
+const H = () => ({ 'Content-Type': 'application/json', 'x-admin-pass': PASS, 'x-admin-user': USER });
 
 async function doLogin() {
+  USER = document.getElementById('user').value.trim() || 'admin';
   PASS = document.getElementById('pass').value.trim();
   const ok = await load(true);
-  if (ok) sessionStorage.setItem('lh-pass', PASS);
+  if (ok) { sessionStorage.setItem('lh-pass', PASS); sessionStorage.setItem('lh-user', USER); }
 }
-function logout() { sessionStorage.removeItem('lh-pass'); location.reload(); }
+function logout() { sessionStorage.removeItem('lh-pass'); sessionStorage.removeItem('lh-user'); location.reload(); }
 function tab(t) {
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  ['links', 'orders', 'settings'].forEach(x => document.getElementById('pane-' + x).style.display = x === t ? 'block' : 'none');
+  ['links', 'orders', 'traffic', 'settings'].forEach(x => document.getElementById('pane-' + x).style.display = x === t ? 'block' : 'none');
+  document.getElementById('addLinkCard').style.display = t === 'links' ? 'block' : 'none';
+  if (t === 'traffic') loadStats();
+}
+async function loadStats() {
+  try {
+    const r = await fetch(API + '?stats=1', { headers: H() });
+    const d = await r.json();
+    if (!d.ok) return;
+    document.getElementById('tOnline').textContent = d.online;
+    document.getElementById('tToday').textContent = d.viewsToday;
+    document.getElementById('t7d').textContent = d.views7d;
+    document.getElementById('tTotal').textContent = d.totalViews;
+    document.getElementById('tClicks').textContent = d.totalClicks;
+    document.getElementById('tRev').textContent = Number(d.revenue || 0).toLocaleString();
+    document.getElementById('tPages').innerHTML = d.topPages && d.topPages.length
+      ? d.topPages.map(p => esc(p.page) + ' — ' + p.views + ' views').join('<br>')
+      : 'No visits yet today.';
+  } catch (e) {}
+}
+setInterval(() => {
+  const dash = document.getElementById('dash'), pane = document.getElementById('pane-traffic');
+  if (dash && dash.style.display !== 'none' && pane && pane.style.display !== 'none') loadStats();
+}, 30000);
+async function adminAdd() {
+  const el = document.getElementById('aErr');
+  const body = { action: 'addLink', url: document.getElementById('aUrl').value.trim(), category: document.getElementById('aCat').value, description: document.getElementById('aDesc').value.trim() };
+  if (!body.url) { el.textContent = 'Please paste a link.'; el.style.display = 'block'; return; }
+  el.style.display = 'none';
+  const r = await fetch(API, { method: 'POST', headers: H(), body: JSON.stringify(body) });
+  const d = await r.json();
+  if (!d.ok) { el.textContent = d.error || 'Failed'; el.style.display = 'block'; return; }
+  document.getElementById('aUrl').value = ''; document.getElementById('aDesc').value = '';
+  document.getElementById('aPrev').style.display = 'none';
+  alert('Added LIVE: ' + d.title + (d.logoFound ? ' (logo found)' : ' (no logo found)'));
+  load();
+}
+(function () {
+  const u = document.getElementById('aUrl'), prev = document.getElementById('aPrev');
+  let last = '';
+  async function check() {
+    const v = u.value.trim();
+    if (!/^https?:\/\/.{6,}/.test(v) || v === last) return;
+    last = v;
+    prev.style.display = 'flex';
+    prev.innerHTML = '<span style="color:var(--mut);font-size:13.5px">Fetching real name and logo…</span>';
+    try {
+      const r = await fetch(API + '?preview=' + encodeURIComponent(v));
+      const d = await r.json();
+      if (d && d.ok && (d.title || d.image)) {
+        prev.innerHTML = (d.image ? '<img src="' + d.image + '" alt="" onerror="this.remove()">' : '') + '<span style="font-size:13.5px;line-height:1.55"><b style="color:var(--lime2)">' + (d.title || 'Logo found') + '</b><br><span style="color:var(--mut)">Yehi naam aur logo live hoga.</span></span>';
+      } else prev.innerHTML = '<span style="color:var(--mut);font-size:13.5px">No public preview found — it will be added with a letter logo.</span>';
+    } catch (e) { prev.style.display = 'none'; }
+  }
+  u.addEventListener('blur', check); u.addEventListener('change', check);
+})();
+async function changeCreds() {
+  const u = document.getElementById('sAdminUser').value.trim();
+  const p = document.getElementById('sAdminPass').value;
+  const el = document.getElementById('credErr');
+  const r = await fetch(API, { method: 'POST', headers: H(), body: JSON.stringify({ action: 'changeCreds', newUser: u, newPass: p }) });
+  const d = await r.json();
+  if (!d.ok) { el.textContent = d.error || 'Failed'; el.style.display = 'block'; return; }
+  el.style.display = 'none';
+  USER = u; PASS = p;
+  sessionStorage.setItem('lh-user', u); sessionStorage.setItem('lh-pass', p);
+  document.getElementById('sAdminPass').value = '';
+  alert('Login updated — new username: ' + u);
+  load();
 }
 async function load(fromLogin) {
   try {
@@ -152,10 +261,11 @@ function render() {
   document.getElementById('sWhatsapp').value = s.whatsapp || '';
   document.getElementById('sPriceF').value = s.priceFeatured ?? '';
   document.getElementById('sPriceP').value = s.pricePinned ?? '';
+  document.getElementById('sAdminUser').value = s.adminUser || USER || 'admin';
 }
 function feature(id) { act({ action: 'feature', id, days: 7 }); }
 async function viewShot(id) {
-  const r = await fetch(API + '?shot=' + id, { headers: { 'x-admin-pass': PASS } });
+  const r = await fetch(API + '?shot=' + id, { headers: { 'x-admin-pass': PASS, 'x-admin-user': USER } });
   if (!r.ok) { alert('Screenshot not found'); return; }
   const b = await r.blob();
   window.open(URL.createObjectURL(b), '_blank');

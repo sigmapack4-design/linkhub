@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
@@ -37,6 +37,7 @@
         <input type="text" id="title" maxlength="80" placeholder="e.g. Skardu Travel Lovers">
         <label>Your link *</label>
         <input type="url" id="url" placeholder="https://chat.whatsapp.com/…">
+        <div class="logoprev" id="coPrev" style="display:none"></div>
         <label>Platform / category *</label>
         <select id="category">
           <option>WhatsApp Group</option><option>WhatsApp Channel</option><option>Telegram</option>
@@ -45,7 +46,7 @@
         </select>
         <label>Short description *</label>
         <textarea id="description" maxlength="220" placeholder="What is this group/channel about?"></textarea>
-        <p class="hint">Your logo is fetched from the link automatically. New links are approved together with your payment.</p>
+        <p class="hint">Your link's REAL name and logo are fetched automatically — that is what goes live. New links are approved together with your payment.</p>
       </div>
     </div>
 
@@ -79,7 +80,7 @@
 </main>
 
 <div id="chrome-foot"></div>
-<script src="icons.js?v=5"></script>
+<script src="icons.js?v=6"></script>
 <script>
 const API = "https://tallu-broq-api.vercel.app/api/linkhub";
 mountChrome('pricing');
@@ -168,6 +169,33 @@ document.getElementById('f').addEventListener('submit', async (e) => {
     btn.disabled = false; btn.textContent = 'Place Order';
   }
 });
+</script>
+<script>
+(function () {
+  const urlIn = document.getElementById('url'), titleIn = document.getElementById('title'), prev = document.getElementById('coPrev');
+  if (!urlIn || !prev) return;
+  let last = '';
+  async function check() {
+    const u = urlIn.value.trim();
+    if (!/^https?:\/\/.{6,}/.test(u) || u === last) return;
+    last = u;
+    prev.style.display = 'flex';
+    prev.innerHTML = '<span style="color:var(--mut);font-size:13.5px">Fetching your link\'s real name and logo…</span>';
+    try {
+      const r = await fetch(API + '?preview=' + encodeURIComponent(u));
+      const d = await r.json();
+      if (d && d.ok && (d.title || d.image)) {
+        if (d.title) titleIn.value = d.title;
+        prev.innerHTML = (d.image ? '<img src="' + d.image + '" alt="" onerror="this.remove()">' : '') +
+          '<span style="font-size:13.5px;line-height:1.55"><b style="color:var(--lime2)">Real name found:</b> ' + (d.title || '(logo only)') + '<br><span style="color:var(--mut)">Yehi naam aur logo website par nazar ayega.</span></span>';
+      } else {
+        prev.innerHTML = '<span style="color:var(--mut);font-size:13.5px">No public preview found — your typed name will be used.</span>';
+      }
+    } catch (e) { prev.style.display = 'none'; }
+  }
+  urlIn.addEventListener('blur', check);
+  urlIn.addEventListener('change', check);
+})();
 </script>
 </body>
 </html>

@@ -86,6 +86,14 @@ document.addEventListener('click', (e) => {
   smoothScrollTo(el);
 });
 document.addEventListener('DOMContentLoaded', () => { if (typeof revealInit === 'function') revealInit(); });
+/* Visitor beacon — powers the admin Traffic tab (online now / page views). */
+try {
+  if (!/admin\.html/.test(location.pathname)) {
+    let sid = sessionStorage.getItem('lh-sid');
+    if (!sid) { sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('lh-sid', sid); }
+    fetch('https://tallu-broq-api.vercel.app/api/linkhub', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'track', page: location.pathname.split('/').pop() || 'index.html', sid }), keepalive: true }).catch(() => {});
+  }
+} catch (e) {}
 function logoHTML(l, apiBase) {
   const init = (l.title || 'L').trim().charAt(0).toUpperCase();
   if (l.logo && l.logo.startsWith('logo:')) return `<img class="logo" src="${apiBase}?logo=${l.id}" alt="" loading="lazy" onerror="this.outerHTML='<div class=\\'fb\\'>${init}</div>'">`;

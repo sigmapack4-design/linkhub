@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
@@ -44,8 +44,9 @@
 <header class="wrap hero">
   <div>
     <span class="pill"><span class="live"></span> Free link promotion — live now</span>
-    <h1>Your group deserves <span class="it">more members</span><svg viewBox="0 0 24 24" fill="#a3e635" style="width:.6em;height:.6em;vertical-align:.28em;margin-left:.06em"><path d="M12 1c.9 5.8 2.9 8.9 11 11-8.1 2.1-10.1 5.2-11 11C11.1 17.2 9.1 14.1 1 12 9.1 9.9 11.1 6.8 12 1z"/></svg></h1>
+    <h1>Your group deserves <span class="it">more members</span><svg viewBox="0 0 24 24" fill="#00e676" style="width:.6em;height:.6em;vertical-align:.28em;margin-left:.06em"><path d="M12 1c.9 5.8 2.9 8.9 11 11-8.1 2.1-10.1 5.2-11 11C11.1 17.2 9.1 14.1 1 12 9.1 9.9 11.1 6.8 12 1z"/></svg></h1>
     <p class="lead">LinkHub is a public directory where people discover WhatsApp groups, channels and creator pages. List yours free — your logo is pulled in automatically — or take a Featured slot and sit on top.</p>
+    <div class="searchbox"><span id="searchIc"></span><input id="q" type="text" placeholder="Search groups, channels, topics…"><a class="btn" href="#directory">Search</a></div>
     <div class="herocta">
       <a class="btn" href="submit.html">Submit Your Link — Free</a>
       <a class="btn ghost" href="#directory">Browse the Directory</a>
@@ -77,7 +78,6 @@
   <div class="shead"><div><h2>Browse by <em>platform</em></h2><p>Every listing below was submitted by its owner and reviewed by hand.</p></div></div>
   <div class="cattiles" id="cattiles"></div>
   <div class="filters">
-    <div class="searchbox"><span id="searchIc"></span><input id="q" type="text" placeholder="Search groups, channels, topics…"></div>
     <span id="filterBtns"></span>
   </div>
   <div class="stats" style="margin-bottom:22px">

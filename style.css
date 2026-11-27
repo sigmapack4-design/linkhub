@@ -139,6 +139,8 @@ section{padding:84px 0 12px;scroll-margin-top:84px}
 .tile.on{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime),0 12px 30px rgba(0,230,118,.15)}
 /* filter row */
 .filters{display:flex;gap:11px;flex-wrap:wrap;align-items:center;justify-content:center;margin:26px 0 28px}
+#filterBtns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}
+@media(max-width:620px){#filterBtns{gap:9px;margin:14px 0 6px}.fbtn{padding:8px 14px;font-size:13px}}
 .fbtn{padding:9px 17px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);font-size:13.5px;font-weight:700;color:var(--mut);cursor:pointer;transition:.2s;display:inline-flex;gap:7px;align-items:center}
 .fbtn svg{width:15px;height:15px}
 .fbtn:hover{color:var(--txt)}

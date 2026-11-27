@@ -46,6 +46,46 @@ function toggleMenu(btn) {
   const open = mm.classList.toggle('open');
   if (btn) btn.innerHTML = open ? I.x : I.menu;
 }
+function closeMenu() {
+  const mm = document.getElementById('mm');
+  if (mm && mm.classList.contains('open')) {
+    mm.classList.remove('open');
+    const b = document.getElementById('burgerBtn');
+    if (b) b.innerHTML = I.menu;
+  }
+}
+/* Comfortable custom smooth scroll (~0.9s, eased) for same-page section links;
+   also closes the mobile menu the moment a menu link is tapped. */
+function smoothScrollTo(el) {
+  const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 84);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { window.scrollTo(0, y); return; }
+  const start = window.scrollY, dist = y - start, t0 = performance.now(), dur = 900;
+  function frame(t) {
+    const p = Math.min(1, (t - t0) / dur), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    window.scrollTo(0, start + dist * e);
+    if (p < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href]');
+  if (!a) return;
+  const href = a.getAttribute('href') || '';
+  const hi = href.indexOf('#');
+  if (hi < 0) return;
+  const path = href.slice(0, hi), hash = href.slice(hi + 1);
+  if (!hash) return;
+  const here = location.pathname.split('/').pop() || 'index.html';
+  const samePage = path === '' || path === here || (path.endsWith('index.html') && (here === 'index.html' || here === ''));
+  if (!samePage) return;
+  const el = document.getElementById(hash);
+  if (!el) return;
+  e.preventDefault();
+  closeMenu();
+  try { history.pushState(null, '', '#' + hash); } catch { }
+  smoothScrollTo(el);
+});
+document.addEventListener('DOMContentLoaded', () => { if (typeof revealInit === 'function') revealInit(); });
 function logoHTML(l, apiBase) {
   const init = (l.title || 'L').trim().charAt(0).toUpperCase();
   if (l.logo && l.logo.startsWith('logo:')) return `<img class="logo" src="${apiBase}?logo=${l.id}" alt="" loading="lazy" onerror="this.outerHTML='<div class=\\'fb\\'>${init}</div>'">`;
@@ -94,5 +134,5 @@ function mountChrome(active) {
 }
 function revealInit() {
   const ro = new IntersectionObserver((es) => { es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); } }); }, { threshold: .1 });
-  document.querySelectorAll('.reveal').forEach((el) => ro.observe(el));
+  document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; ro.observe(el); });
 }

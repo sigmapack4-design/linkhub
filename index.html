@@ -27,7 +27,7 @@
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"How do I promote my WhatsApp group for free?","acceptedAnswer":{"@type":"Answer","text":"Open the Submit page, enter your group name, invite link, category and a short description. Your link is reviewed by hand and goes live in the free directory, usually within 24 hours."}},
 {"@type":"Question","name":"Does LinkHub fetch my group or channel logo automatically?","acceptedAnswer":{"@type":"Answer","text":"Yes. When you submit a link, LinkHub reads the public preview image of your group, channel or page and uses it as the logo on your listing. You can also upload your own logo instead."}},
-{"@type":"Question","name":"What is Featured promotion and how much does it cost?","acceptedAnswer":{"@type":"Answer","text":"Featured listings appear at the top of the homepage and search results with a gold badge. Featured costs Rs 500 for 7 days and Pinned costs Rs 1,500 for 30 days. Payment is made by JazzCash and confirmed with a screenshot upload at checkout."}},
+{"@type":"Question","name":"What is Featured promotion and how much does it cost?","acceptedAnswer":{"@type":"Answer","text":"Featured listings appear at the top of the homepage and search results with a gold badge. Featured costs Rs 500 for 7 days and Pinned costs Rs 1,500 for 30 days. Payment is made by SadaPay and confirmed with a screenshot upload at checkout."}},
 {"@type":"Question","name":"Which links can I submit?","acceptedAnswer":{"@type":"Answer","text":"WhatsApp groups and channels, Telegram groups and channels, YouTube channels and videos, TikTok, Instagram and Facebook pages, and websites. Adult, gambling, scam and spam links are rejected."}},
 {"@type":"Question","name":"How long does approval take?","acceptedAnswer":{"@type":"Answer","text":"Free listings are reviewed within 24 hours. Paid Featured orders are activated after payment verification, also within 24 hours."}},
 {"@type":"Question","name":"Can I remove or change my listing later?","acceptedAnswer":{"@type":"Answer","text":"Yes. Contact us on WhatsApp with your listing name and we will update or remove it."}}]}
@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
@@ -100,7 +100,7 @@
 
 <section class="wrap" id="pricing">
   <div class="kicker">Pricing</div>
-  <div class="shead"><div><h2>Free forever. <em>Featured when you want speed.</em></h2><p>Payment by JazzCash — order at checkout, upload the screenshot, we activate.</p></div></div>
+  <div class="shead"><div><h2>Free forever. <em>Featured when you want speed.</em></h2><p>Payment by SadaPay — order at checkout, upload the screenshot, we activate.</p></div></div>
   <div class="grid3">
     <div class="price reveal"><h3><span data-ic="link"></span> Free Listing</h3><div class="amt">Rs 0</div><div class="sub">for everyone, always</div>
       <ul><li><span data-ic="check"></span>Directory listing with your logo</li><li><span data-ic="check"></span>Listed under your platform category</li><li><span data-ic="check"></span>Click counter on your card</li><li><span data-ic="check"></span>Reviewed and live within 24 hours</li></ul>
@@ -134,14 +134,16 @@
 <div class="wrap"><div class="cta reveal">
   <h2>Your link could be live <span style="color:var(--lime2)">tonight</span>.</h2>
   <p>Free submission takes under a minute. Featured takes you straight to the top.</p>
-  <a class="btn" href="submit.html" style="font-size:15.5px;padding:14px 30px">Submit Your Link — Free</a>
-  <a class="btn gold" href="checkout.html" style="font-size:15.5px;padding:14px 30px;margin-left:8px">Paid Promotion</a>
+  <div class="ctabtns">
+    <a class="btn" href="submit.html" style="font-size:15.5px;padding:14px 30px">Submit Your Link — Free</a>
+    <a class="btn gold" href="checkout.html" style="font-size:15.5px;padding:14px 30px">Paid Promotion</a>
+  </div>
 </div></div>
 
 <div id="chrome-foot"></div>
 <div id="cookieBar"></div>
 
-<script src="icons.js?v=4"></script>
+<script src="icons.js?v=5"></script>
 <script>
 const API = "https://tallu-broq-api.vercel.app/api/linkhub";
 mountChrome('directory');
@@ -158,7 +160,7 @@ const ALLCATS = ['WhatsApp Group', 'WhatsApp Channel', 'Telegram', 'YouTube', 'T
 const FAQS = [
   ['How do I promote my WhatsApp group for free?', 'Open the Submit page, enter your group name, invite link, category and a short description. Your link is reviewed by hand and goes live in the free directory, usually within 24 hours.'],
   ['Does LinkHub fetch my logo automatically?', 'Yes. When you submit, LinkHub reads the public preview image of your group, channel or page and shows it on your listing. You can also upload your own logo on the submit form instead.'],
-  ['What is Featured promotion?', 'Featured listings sit at the top of the homepage and search results with a gold badge. It costs Rs 500 for 7 days; Pinned is Rs 1,500 for 30 days. Pay by JazzCash at checkout and upload the screenshot — we verify and activate within 24 hours.'],
+  ['What is Featured promotion?', 'Featured listings sit at the top of the homepage and search results with a gold badge. It costs Rs 500 for 7 days; Pinned is Rs 1,500 for 30 days. Pay by SadaPay at checkout and upload the screenshot — we verify and activate within 24 hours.'],
   ['Which links can I submit?', 'WhatsApp groups and channels, Telegram groups and channels, YouTube, TikTok, Instagram, Facebook pages and websites. Adult, gambling, scam and spam links are rejected.'],
   ['How long does approval take?', 'Free listings are reviewed within 24 hours. Paid orders are activated after payment verification, also within 24 hours.'],
   ['Can I change or remove my listing later?', 'Yes — message us on WhatsApp with your listing name and we will update or remove it.'],

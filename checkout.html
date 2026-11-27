@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Paid Promotion Checkout — SIGMA LinkHub</title>
-<meta name="description" content="Get your group or channel link Featured on SIGMA LinkHub. Pay by JazzCash, upload the screenshot, and your listing goes to the top after verification.">
+<meta name="description" content="Get your group or channel link Featured on SIGMA LinkHub. Pay by SadaPay, upload the screenshot, and your listing goes to the top after verification.">
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="https://sigmapack4-design.github.io/linkhub/checkout.html">
 <meta name="theme-color" content="#060805">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
@@ -51,7 +51,7 @@
 
     <div class="paybox">
       <h3><span data-ic="wallet"></span> 3 — Send payment here</h3>
-      <div class="payrow"><span>Method</span><b id="payMethod">JazzCash</b></div>
+      <div class="payrow"><span>Method</span><b id="payMethod">SadaPay</b></div>
       <div class="payrow"><span>Account title</span><b id="payName">—</b></div>
       <div class="payrow"><span>Number</span><span><b id="payNumber">—</b> <button type="button" class="copybtn" onclick="copyNum()">Copy</button></span></div>
       <div class="payrow"><span>Amount</span><b id="payAmount">Rs 500</b></div>
@@ -64,7 +64,7 @@
       <input type="tel" id="whatsapp" placeholder="03XX XXXXXXX">
       <label>Payment screenshot *</label>
       <input type="file" id="shot" accept="image/*">
-      <p class="hint">Upload the JazzCash success screenshot. Activation happens after we match it with your payment.</p>
+      <p class="hint">Upload the SadaPay success screenshot. Activation happens after we match it with your payment.</p>
       <div class="err" id="err"></div>
       <button class="btn gold block" type="submit" id="go" style="margin-top:20px">Place Order</button>
     </form>
@@ -79,7 +79,7 @@
 </main>
 
 <div id="chrome-foot"></div>
-<script src="icons.js?v=4"></script>
+<script src="icons.js?v=5"></script>
 <script>
 const API = "https://tallu-broq-api.vercel.app/api/linkhub";
 mountChrome('pricing');
@@ -88,7 +88,7 @@ document.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = I[el.datas
 const qs = new URLSearchParams(location.search);
 let plan = qs.get('plan') === 'pinned30' ? 'pinned30' : 'featured7';
 let linkId = qs.get('link') || '';
-let settings = { priceFeatured: 500, pricePinned: 1500, payMethod: 'JazzCash', payName: '', payNumber: '', whatsapp: '' };
+let settings = { priceFeatured: 500, pricePinned: 1500, payMethod: 'SadaPay', payName: '', payNumber: '', whatsapp: '' };
 let shotData = "";
 
 function price() { return plan === 'pinned30' ? settings.pricePinned : settings.priceFeatured; }

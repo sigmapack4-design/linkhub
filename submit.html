@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
@@ -24,7 +24,7 @@
   <a class="backlink" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Back to Home</a>
   <div class="fcard">
     <h1>Submit your link — <span style="color:var(--lime)">free</span></h1>
-    <p class="sub">Fill this in once. We review every submission by hand and publish clean links within 24 hours. Your logo is fetched from your link automatically — or upload your own below.</p>
+    <p class="sub">Fill this in once. We review every submission by hand and publish clean links within 24 hours. Your link's REAL name and REAL logo are pulled from the link automatically — that is exactly what will show on the website.</p>
     <form id="f" novalidate>
       <label>Link name *</label>
       <input type="text" id="title" maxlength="80" placeholder="e.g. Skardu Travel Lovers" required>
@@ -60,7 +60,7 @@
 </main>
 
 <div id="chrome-foot"></div>
-<script src="icons.js?v=4"></script>
+<script src="icons.js?v=5"></script>
 <script>
 const API = "https://tallu-broq-api.vercel.app/api/linkhub";
 mountChrome('submit');
@@ -121,6 +121,32 @@ document.getElementById('f').addEventListener('submit', async (e) => {
     btn.disabled = false; btn.textContent = 'Submit for Free Listing';
   }
 });
+</script>
+<script>
+(function () {
+  const urlIn = document.getElementById('url'), titleIn = document.getElementById('title'), prev = document.getElementById('logoPrev');
+  let lastChecked = '';
+  async function check() {
+    const u = urlIn.value.trim();
+    if (!/^https?:\/\/.{6,}/.test(u) || u === lastChecked) return;
+    lastChecked = u;
+    prev.style.display = 'flex';
+    prev.innerHTML = '<span style="color:var(--mut);font-size:13.5px">Checking your link for its real name and logo…</span>';
+    try {
+      const r = await fetch(API + '?preview=' + encodeURIComponent(u));
+      const d = await r.json();
+      if (d && d.ok && (d.title || d.image)) {
+        if (d.title) titleIn.value = d.title;
+        prev.innerHTML = (d.image ? '<img src="' + d.image + '" alt="" onerror="this.remove()">' : '') +
+          '<span style="font-size:13.5px;line-height:1.55"><b style="color:var(--lime2)">Real name found:</b> ' + (d.title || '(logo only)') + '<br><span style="color:var(--mut)">Yehi naam aur logo website par nazar ayega.</span></span>';
+      } else {
+        prev.innerHTML = '<span style="color:var(--mut);font-size:13.5px">No public preview found for this link — your typed name will be used, and you can upload a logo below.</span>';
+      }
+    } catch { prev.style.display = 'none'; }
+  }
+  urlIn.addEventListener('blur', check);
+  urlIn.addEventListener('change', check);
+})();
 </script>
 </body>
 </html>

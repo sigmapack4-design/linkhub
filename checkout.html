@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
@@ -138,7 +138,7 @@ fetch(API).then(r => r.json()).then(d => {
 document.getElementById('f').addEventListener('submit', async (e) => {
   e.preventDefault();
   const err = document.getElementById('err'); err.style.display = 'none';
-  const btn = document.getElementById('go'); btn.disabled = true; btn.textContent = 'Placing order…';
+  const btn = document.getElementById('go'); btn.disabled = true; btn.textContent = 'Placing order — please wait, slow networks can take up to a minute…';
   const body = {
     action: 'order', plan, linkId,
     name: document.getElementById('name').value,
@@ -152,14 +152,18 @@ document.getElementById('f').addEventListener('submit', async (e) => {
     body.description = document.getElementById('description').value;
   }
   try {
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const ctrl = new AbortController();
+    const killer = setTimeout(() => ctrl.abort(), 90000);
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal });
+    clearTimeout(killer);
     const d = await r.json();
     if (!d.ok) throw new Error(d.error || 'Something went wrong.');
     document.getElementById('f').style.display = 'none';
     document.getElementById('ok').style.display = 'block';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } catch (ex) {
-    err.textContent = ex.message; err.style.display = 'block';
+    err.textContent = ex.name === 'AbortError' ? 'The request timed out — your connection looks too slow right now. Please try placing the order again.' : ex.message;
+    err.style.display = 'block';
     btn.disabled = false; btn.textContent = 'Place Order';
   }
 });

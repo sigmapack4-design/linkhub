@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
@@ -45,6 +45,7 @@
       <div class="logoprev" id="logoPrev" style="display:none"></div>
       <p class="hint">No logo? Leave it empty — we pull the logo from your link's public preview automatically when you submit.</p>
       <div class="err" id="err"></div>
+      <p class="hint" id="status" style="display:none;text-align:center;margin-top:14px"></p>
       <button class="btn block" type="submit" id="go" style="margin-top:20px">Submit for Free Listing</button>
       <p class="hint" style="text-align:center;margin-top:12px">Want the top spot instead? <a href="checkout.html" style="color:var(--gold);font-weight:700">Go Featured →</a></p>
     </form>
@@ -88,6 +89,9 @@ document.getElementById('f').addEventListener('submit', async (e) => {
   e.preventDefault();
   const err = document.getElementById('err'); err.style.display = 'none';
   const btn = document.getElementById('go'); btn.disabled = true; btn.textContent = 'Submitting…';
+  const status = document.getElementById('status');
+  status.style.display = 'block'; status.textContent = 'Sending your link and fetching its logo — this can take 10–30 seconds on a slow connection. Please keep this page open.';
+  const slow = setTimeout(() => { status.textContent = 'Still working — your network is slow, hang on a little more…'; }, 12000);
   const body = {
     action: 'submit',
     title: document.getElementById('title').value,
@@ -98,7 +102,10 @@ document.getElementById('f').addEventListener('submit', async (e) => {
     logo: logoData,
   };
   try {
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const ctrl = new AbortController();
+    const killer = setTimeout(() => ctrl.abort(), 60000);
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal });
+    clearTimeout(killer); clearTimeout(slow);
     const d = await r.json();
     if (!d.ok) throw new Error(d.error || 'Something went wrong.');
     document.getElementById('f').style.display = 'none';
@@ -107,7 +114,9 @@ document.getElementById('f').addEventListener('submit', async (e) => {
     document.getElementById('okFeat').href = 'checkout.html?link=' + d.id;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } catch (ex) {
-    err.textContent = ex.message; err.style.display = 'block';
+    clearTimeout(slow); status.style.display = 'none';
+    err.textContent = ex.name === 'AbortError' ? 'The request timed out — your connection looks too slow right now. Please try again; if your link was already received, you will see an "already submitted" message instead.' : ex.message;
+    err.style.display = 'block';
     btn.disabled = false; btn.textContent = 'Submit for Free Listing';
   }
 });

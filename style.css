@@ -39,7 +39,8 @@ nav{position:sticky;top:0;z-index:60;backdrop-filter:blur(16px);background:rgba(
 .mmenu.open{display:block}
 .mmenu a{display:block;padding:11px 4px;font-weight:600;color:var(--mut);border-bottom:1px solid rgba(255,255,255,.05)}
 .mmenu a:last-child{border:0}
-@media(max-width:860px){.navlinks{display:none}.burger{display:flex}.navcta .btn{padding:10px 16px;font-size:13.5px}}
+@media(max-width:860px){.navlinks{display:none}.burger{display:flex}.navcta .btn{padding:10px 15px;font-size:13px;white-space:nowrap}.logo{font-size:18px}.logo .mark{width:30px;height:30px}}
+@media(max-width:380px){.navcta .btn{padding:9px 12px;font-size:12.5px}}
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,var(--lime),#65a30d);color:#0c1703;font-weight:800;padding:12px 24px;border-radius:999px;border:0;cursor:pointer;font-size:14.5px;box-shadow:0 0 26px rgba(163,230,53,.30);transition:.25s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(163,230,53,.5)}

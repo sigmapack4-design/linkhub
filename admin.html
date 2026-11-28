@@ -262,8 +262,19 @@ function render() {
       ${l.status !== 'rejected' ? `<button class="abtn" onclick="act({action:'reject',id:'${l.id}'})">Reject</button>` : ''}
       <button class="abtn danger" onclick="if(confirm('Delete this link?'))act({action:'delete',id:'${l.id}'})">Delete</button>
     </span></div>`;
+  const promos = Array.isArray(DB.promos) ? DB.promos : [];
+  const promoRow = (p) => `<div class="arow">${p.logoUrl ? `<img src="${esc(p.logoUrl)}" alt="" onerror="this.outerHTML='<div class=\\'fb\\'>${esc((p.name || 'C').charAt(0).toUpperCase())}</div>'">` : `<div class="fb">${esc((p.name || 'C').charAt(0).toUpperCase())}</div>`}
+    <div class="info"><b>${esc(p.name)}</b> <span class="st ${p.status}">${p.status}</span>
+    <small><a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:var(--lime2)">${esc(p.url)}</a></small>
+    <small>Promo request · ${esc(p.date || '')} · screenshot ke saath</small></div>
+    <span style="display:flex;gap:7px;flex-wrap:wrap">
+      <button class="abtn" onclick="viewPromoShot('${p.id}')">Screenshot</button>
+      ${p.status === 'pending' ? `<button class="abtn ok" onclick="act({action:'approvePromo',id:'${p.id}'})">Approve → Suggested</button><button class="abtn" onclick="act({action:'rejectPromo',id:'${p.id}'})">Reject</button>` : ''}
+      <button class="abtn danger" onclick="if(confirm('Delete this promo request?'))act({action:'deletePromo',id:'${p.id}'})">Delete</button>
+    </span></div>`;
   document.getElementById('pane-links').innerHTML =
-    (pend.length ? '<h3 style="margin:8px 0 12px">Pending approval</h3>' + pend.map(linkRow).join('') : '') +
+    (promos.length ? '<h3 style="margin:8px 0 12px">Promo requests — Suggested spots</h3>' + promos.map(promoRow).join('') : '') +
+    (pend.length ? '<h3 style="margin:16px 0 12px">Pending approval</h3>' + pend.map(linkRow).join('') : '') +
     '<h3 style="margin:16px 0 12px">Live</h3>' + (live.length ? live.map(linkRow).join('') : '<p style="color:var(--mut)">No live links yet.</p>') +
     (rej.length ? '<h3 style="margin:16px 0 12px">Rejected</h3>' + rej.map(linkRow).join('') : '');
 
@@ -380,6 +391,12 @@ async function addSuggested() {
   document.getElementById('gUrl').value = ''; document.getElementById('gName').value = ''; document.getElementById('gMeta').value = '';
   alert('Suggested channel added: ' + d.name);
   load();
+}
+async function viewPromoShot(id) {
+  const r = await fetch(API + '?promoshot=' + id, { headers: { 'x-admin-pass': PASS, 'x-admin-user': USER } });
+  if (!r.ok) { alert('Screenshot not found'); return; }
+  const b = await r.blob();
+  window.open(URL.createObjectURL(b), '_blank');
 }
 async function viewShot(id) {
   const r = await fetch(API + '?shot=' + id, { headers: { 'x-admin-pass': PASS, 'x-admin-user': USER } });

@@ -277,10 +277,8 @@ function renderFeatured() {
 }
 function renderPromoStrip(s) {
   if (!s || s.promoOn === false || !s.promoText) return;
-  const wa = s.whatsapp || '923379742452';
-  const msg = encodeURIComponent('Assalam-o-Alaikum! I promoted SIGMA LinkHub. Here is my screenshot — please put my channel in Suggested.');
   const el = document.getElementById('promoStrip');
-  el.innerHTML = `<div class="psin"><span>${esc(s.promoText)}</span><a class="psbtn" href="https://wa.me/${wa}?text=${msg}" target="_blank" rel="noopener">Send Screenshot</a></div>`;
+  el.innerHTML = `<div class="psin"><span>${esc(s.promoText)}</span><a class="psbtn" href="promo.html">Upload Screenshot</a></div>`;
   el.style.display = 'block';
 }
 function renderSuggested(s) {

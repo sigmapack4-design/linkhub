@@ -37,9 +37,34 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=13">
+<style>
+#promoStrip{background:linear-gradient(90deg,#052e16,#065f46,#052e16);border-bottom:1px solid rgba(0,230,118,.35);color:#d1fae5;font-size:13.5px}
+#promoStrip .psin{max-width:1180px;margin:0 auto;padding:9px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+#promoStrip b{color:var(--lime2)}
+#promoStrip .psbtn{background:var(--lime);color:#04150a;font-weight:800;border-radius:999px;padding:6px 14px;font-size:12.5px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+#promoStrip .psbtn svg{width:13px;height:13px}
+.rbadge{display:inline-flex;gap:4px;align-items:center;background:rgba(0,230,118,.12);border:1px solid rgba(0,230,118,.45);color:var(--lime2);font-size:10px;font-weight:800;letter-spacing:.6px;padding:3px 8px;border-radius:999px;margin-left:7px;vertical-align:2px}
+.rbadge svg{width:11px;height:11px}
+.iconbtn{width:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(0,230,118,.08);border:1px solid rgba(0,230,118,.3);color:var(--lime2);cursor:pointer;transition:.2s}
+.iconbtn:hover{background:var(--lime);color:#04150a}
+.iconbtn svg{width:17px;height:17px}
+#luckyCard .lcard{max-width:680px;border-color:rgba(0,230,118,.55);box-shadow:0 0 0 1px rgba(0,230,118,.25),0 24px 50px rgba(0,0,0,.5)}
+.prow{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:13px 18px;margin-bottom:10px}
+.prow .rank{font-family:"Space Grotesk";font-weight:700;font-size:19px;color:var(--lime);width:34px;text-align:center;flex-shrink:0}
+.prow .t{flex:1;min-width:0}
+.prow .t b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .t small{color:var(--mut);font-size:12px}
+.prow .sc{text-align:right;flex-shrink:0}
+.prow .sc b{color:var(--lime2);font-size:16px}
+.prow .sc small{display:block;color:var(--mut);font-size:11px}
+.prow img{width:42px;height:42px;border-radius:12px;object-fit:cover;border:1px solid var(--line2);background:#101408;flex-shrink:0}
+.prow .fb{width:42px;height:42px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(0,230,118,.25),rgba(0,178,72,.35));border:1px solid var(--line);color:var(--lime);font-family:"Space Grotesk";font-weight:700;font-size:16px}
+.agewarn{color:#fbbf24;font-size:12px;font-weight:600}
+</style>
 </head>
 <body>
 <div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
+<div id="promoStrip" style="display:none"></div>
 <div id="chrome-nav"></div>
 
 <header class="wrap hero">
@@ -68,10 +93,22 @@
 
 <div class="wrap"><div class="ticker" id="ticker" style="display:none"><div class="ttrack" id="ttrack"></div></div></div>
 
+<section class="wrap" id="lucky" style="display:none">
+  <div class="kicker">Fresh every day</div>
+  <div class="shead"><div><h2>Lucky Channel <em>of the Day</em></h2><p>One listing gets the spotlight every day. Tomorrow it could be yours.</p></div></div>
+  <div id="luckyCard"></div>
+</section>
+
 <section class="wrap" id="featured">
   <div class="kicker">Paid placements</div>
   <div class="shead"><div><h2>Featured <em>listings</em></h2><p>Top of the page, gold badge, first in every search.</p></div><a class="btn gold" href="checkout.html">Get Featured</a></div>
   <div class="grid3" id="featuredGrid"><div class="spin"></div></div>
+</section>
+
+<section class="wrap" id="suggested" style="display:none">
+  <div class="kicker">Community picks</div>
+  <div class="shead"><div><h2>Suggested <em>channels</em></h2><p>These channels promoted LinkHub — so we promote them back, right at the top.</p></div></div>
+  <div class="sigma-channel-grid" id="suggestedGrid"></div>
 </section>
 
 <section class="wrap" id="directory">
@@ -87,6 +124,12 @@
     <div class="stat"><div class="n" id="stClicks">–</div><div class="l">Total clicks</div></div>
   </div>
   <div class="grid3" id="linkGrid"><div class="spin"></div></div>
+</section>
+
+<section class="wrap" id="promoters" style="display:none">
+  <div class="kicker">Leaderboard</div>
+  <div class="shead"><div><h2>Top Promoters <em>This Week</em></h2><p>The listings bringing the most visitors rise here. Share your link, climb the board.</p></div></div>
+  <div id="promoterList"></div>
 </section>
 
 <section class="wrap" id="how">
@@ -174,16 +217,31 @@ document.getElementById('faqList').innerHTML = FAQS.map(f => `
 
 let ALL = [], activeCat = 'All';
 const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ageDays = (l) => l.ts ? Math.floor((Date.now() - l.ts) / 86400000) : 0;
+const initialsOf = (n) => String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'CH';
 function cardHTML(l) {
   const badge = l.featured ? `<span class="fbadge">${I.star} FEATURED</span>` : '';
+  const rising = (!l.featured && (l.clicks || 0) >= 100) ? `<span class="rbadge">${I.spark} RISING</span>` : '';
+  const age = ageDays(l);
+  const ageNote = (!l.featured && age >= 25 && age < 30) ? `<span class="agewarn">${30 - age} days left — share to renew</span>`
+    : (!l.featured && age >= 30) ? `<span class="agewarn">Sliding down — share to renew</span>` : '';
+  const refLink = 'https://links.gbadventure.vip/?ref=' + l.id;
+  const shareText = encodeURIComponent('Join "' + l.title + '" — found it on SIGMA LinkHub, the free directory for WhatsApp groups & channels: ' + refLink);
   return `<article class="lcard${l.featured ? ' featured' : ''}">${badge}
     <div class="top">${logoHTML(l, API)}<div style="min-width:0">
       <div class="cat">${brandIcon(l.category)} ${esc(l.category)}</div>
-      <h3>${esc(l.title)}</h3></div></div>
+      <h3>${esc(l.title)}${rising}</h3></div></div>
     <p>${esc(l.description)}</p>
-    <div class="meta"><span>${I.users} ${l.clicks} clicks</span><span>${I.clock} ${esc(l.date || '')}</span></div>
+    <div class="meta"><span>${I.users} ${l.clicks} clicks</span><span>${I.clock} ${esc(l.date || '')}</span>${ageNote}</div>
     <div class="row"><a class="join" href="${API}?go=${l.id}" target="_blank" rel="noopener">Join Now ${I.ext}</a>
+    <a class="iconbtn" href="https://wa.me/?text=${shareText}" target="_blank" rel="noopener" title="Share your personal link — every visitor you bring lifts this listing">${I.arrow}</a>
+    <button class="iconbtn" onclick="makePoster('${l.id}')" title="Download a ready-made promotion poster">${I.spark}</button>
     <a class="promo" href="checkout.html?link=${l.id}" title="Promote this link">${I.bolt}</a></div></article>`;
+}
+function sortList(list) {
+  const score = (l) => (l.clicks || 0) + (l.refs || 0);
+  const old = (l) => (!l.featured && ageDays(l) > 30) ? 1 : 0;
+  return [...list].sort((a, b) => (b.featured - a.featured) || (old(a) - old(b)) || (score(b) - score(a)));
 }
 function renderCats() {
   document.getElementById('cattiles').innerHTML = TILECATS.map(c => {
@@ -209,13 +267,79 @@ function renderGrid() {
     g.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>No listings yet</b><p>The directory just opened. Submit yours and be the first name people see here.</p><a class="btn" href="submit.html">Submit the First Link</a></div>`;
     return;
   }
-  g.innerHTML = list.length ? list.map(cardHTML).join('') :
+  g.innerHTML = list.length ? sortList(list).map(cardHTML).join('') :
     `<div class="empty" style="grid-column:1/-1"><b>Nothing here yet</b><p>No listings match this filter. Yours could be the first in this category.</p><a class="btn" href="submit.html">Submit Your Link</a></div>`;
 }
 function renderFeatured() {
   const f = ALL.filter(l => l.featured);
   document.getElementById('featuredGrid').innerHTML = f.length ? f.slice(0, 6).map(cardHTML).join('') :
     `<div class="empty" style="grid-column:1/-1"><b>Featured slots are open</b><p>No one has taken a Featured slot yet. The first listing here gets the top of this page to itself.</p><a class="btn gold" href="checkout.html">Take the Top Spot</a></div>`;
+}
+function renderPromoStrip(s) {
+  if (!s || s.promoOn === false || !s.promoText) return;
+  const wa = s.whatsapp || '923379742452';
+  const msg = encodeURIComponent('Assalam-o-Alaikum! I promoted SIGMA LinkHub. Here is my screenshot — please put my channel in Suggested.');
+  const el = document.getElementById('promoStrip');
+  el.innerHTML = `<div class="psin"><span>${esc(s.promoText)}</span><a class="psbtn" href="https://wa.me/${wa}?text=${msg}" target="_blank" rel="noopener">Send Screenshot</a></div>`;
+  el.style.display = 'block';
+}
+function renderSuggested(s) {
+  const list = (s && Array.isArray(s.suggested)) ? s.suggested : [];
+  if (!list.length) return;
+  document.getElementById('suggestedGrid').innerHTML = list.map(o => {
+    const img = o.logoFile ? (API + '?logo=' + o.id) : (o.logoUrl || '');
+    return `<article class="sigma-channel reveal">
+      <div class="sigma-channel-logo">${esc(initialsOf(o.name))}${img ? `<img src="${esc(img)}" alt="${esc(o.name)} logo" loading="lazy" onerror="this.remove()">` : ''}</div>
+      <h3>${esc(o.name)}</h3>
+      <div class="chfol">${esc(o.meta || '')}</div>
+      <a class="sigma-follow" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="${P.whatsapp}"/></svg>Follow Channel</a></article>`;
+  }).join('');
+  document.getElementById('suggested').style.display = 'block';
+}
+function renderLucky() {
+  if (!ALL.length) return;
+  const day = new Date(Date.now() + 5 * 3600 * 1000).toISOString().slice(0, 10);
+  let h = 0; for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  document.getElementById('luckyCard').innerHTML = cardHTML(ALL[h % ALL.length]);
+  document.getElementById('lucky').style.display = 'block';
+}
+function renderPromoters() {
+  const top = ALL.map(l => ({ l, sc: (l.weekClicks || 0) + (l.weekRefs || 0) })).filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 5);
+  if (!top.length) return;
+  document.getElementById('promoterList').innerHTML = top.map((x, i) => `
+    <div class="prow"><div class="rank">${i + 1}</div>${miniLogoHTML(x.l, API)}
+      <div class="t"><b>${esc(x.l.title)}</b><small>${esc(x.l.category)}</small></div>
+      <div class="sc"><b>${x.sc}</b><small>points this week</small></div></div>`).join('');
+  document.getElementById('promoters').style.display = 'block';
+}
+function roundRectPath(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+function wrapText(x, text, cx, y, maxW, lh, maxLines) {
+  const words = String(text || '').split(/\s+/); const lines = []; let line = '';
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (x.measureText(t).width > maxW && line) { lines.push(line); line = w; if (lines.length === maxLines) break; } else line = t; }
+  if (line && lines.length < maxLines) lines.push(line);
+  lines.forEach((ln, i) => x.fillText(ln, cx, y + i * lh));
+}
+function makePoster(id) {
+  const l = ALL.find(v => v.id === id); if (!l) return;
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1080;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 1080, 1080); g.addColorStop(0, '#07130a'); g.addColorStop(1, '#0d2413');
+  x.fillStyle = g; x.fillRect(0, 0, 1080, 1080);
+  x.strokeStyle = 'rgba(0,230,118,.5)'; x.lineWidth = 6; x.strokeRect(24, 24, 1032, 1032);
+  x.textAlign = 'center';
+  x.fillStyle = '#00e676'; x.font = '800 46px Inter, sans-serif'; x.fillText('SIGMA LINKHUB', 540, 128);
+  x.fillStyle = '#9ae6b4'; x.font = '600 29px Inter, sans-serif'; x.fillText('Free Directory for Groups & Channels', 540, 182);
+  const finish = () => {
+    x.fillStyle = '#ffffff'; x.font = '800 60px Inter, sans-serif'; wrapText(x, l.title, 540, 655, 880, 72, 2);
+    x.fillStyle = '#00e676'; x.font = '700 33px Inter, sans-serif'; x.fillText((l.category || '').toUpperCase(), 540, 812);
+    x.fillStyle = '#ffffff'; x.font = '800 56px Inter, sans-serif'; x.fillText('JOIN NOW', 540, 918);
+    x.fillStyle = '#9ae6b4'; x.font = '600 31px Inter, sans-serif'; x.fillText('links.gbadventure.vip', 540, 980);
+    c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'linkhub-poster.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+  };
+  const fallback = () => { x.fillStyle = 'rgba(0,230,118,.18)'; roundRectPath(x, 390, 250, 300, 300, 48); x.fill(); x.fillStyle = '#00e676'; x.font = '800 105px Inter, sans-serif'; x.fillText(initialsOf(l.title), 540, 452); finish(); };
+  const src = l.logo && l.logo.startsWith('logo:') ? (API + '?logo=' + l.id) : (l.logo || '');
+  if (src) { const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => { try { x.save(); roundRectPath(x, 390, 250, 300, 300, 48); x.clip(); x.drawImage(img, 390, 250, 300, 300); x.restore(); } catch (e) {} finish(); }; img.onerror = fallback; img.src = src; }
+  else fallback();
 }
 function renderPanel() {
   const top = [...ALL].sort((a, b) => b.clicks - a.clicks).slice(0, 4);
@@ -234,6 +358,8 @@ function renderPanel() {
   bars.innerHTML = seed.slice(0, 12).map((h, i) => `<i style="height:${h}%;animation-delay:${i * 70}ms"></i>`).join('');
 }
 document.getElementById('q').addEventListener('input', renderGrid);
+const refParam = new URLSearchParams(location.search).get('ref');
+if (refParam) { fetch(API + '?ref=' + encodeURIComponent(refParam)).catch(() => {}); history.replaceState(null, '', location.pathname); }
 const qParam = new URLSearchParams(location.search).get('q');
 fetch(API).then(r => r.json()).then(d => {
   ALL = d.links || [];
@@ -249,7 +375,9 @@ fetch(API).then(r => r.json()).then(d => {
     document.getElementById('ttrack').innerHTML = ALL.concat(ALL).map(l => `<span class="tchip">${miniLogoHTML(l, API)} ${esc(l.title)}</span>`).join('');
   }
   if (qParam) document.getElementById('q').value = qParam;
-  renderCats(); renderGrid(); renderFeatured(); renderPanel(); revealInit();
+  renderCats(); renderGrid(); renderFeatured(); renderPanel(); renderLucky(); renderPromoters();
+  if (d.settings) { renderPromoStrip(d.settings); renderSuggested(d.settings); }
+  revealInit();
 }).catch(() => {
   document.getElementById('linkGrid').innerHTML = '<div class="empty" style="grid-column:1/-1"><b>Directory is loading slowly</b><p>Please refresh in a moment.</p></div>';
   document.getElementById('featuredGrid').innerHTML = ''; renderPanel();

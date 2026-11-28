@@ -94,6 +94,24 @@
         <button class="btn block" style="margin-top:18px" onclick="changeCreds()">Update Login</button>
       </div>
       <div class="fcard" style="max-width:560px;margin-top:18px">
+        <b style="font-size:16px">Promo Strip (top patti)</b>
+        <p class="hint" style="margin-top:6px">Homepage ke sab se upar wali patti. Is ma likha text har visitor ko dikhta hai — log website promote karke screenshot bhejte hain, aap un ka channel Suggested ma lagate hain.</p>
+        <label style="display:flex;gap:9px;align-items:center;margin-top:12px"><input type="checkbox" id="sPromoOn" style="width:auto"> Strip ON hai</label>
+        <label>Strip text</label><input type="text" id="sPromoText" maxlength="200">
+        <div class="err" id="promoErr"></div>
+        <button class="btn block" style="margin-top:16px" onclick="savePromo()">Save Promo Strip</button>
+      </div>
+      <div class="fcard" style="max-width:560px;margin-top:18px">
+        <b style="font-size:16px">Suggested Channels</b>
+        <p class="hint" style="margin-top:6px">Ye channels homepage ke "Suggested Channels" section ma dikhte hain (Featured ke foran baad, top par). Jin logon ne website promote karke screenshot bheja ho, un ka channel yahan lagayen.</p>
+        <div id="sgcList" style="margin-top:12px"></div>
+        <label>Channel link *</label><input type="url" id="gUrl" placeholder="https://whatsapp.com/channel/…">
+        <label>Name <small>(optional — sirf tab jab auto-fetch na ho)</small></label><input type="text" id="gName" maxlength="80" placeholder="Channel name">
+        <label>Meta line <small>(optional, e.g. 1.2k followers)</small></label><input type="text" id="gMeta" maxlength="60" placeholder="Meta line">
+        <div class="err" id="sgcErr"></div>
+        <button class="btn block" style="margin-top:16px" onclick="addSuggested()">Add Suggested Channel</button>
+      </div>
+      <div class="fcard" style="max-width:560px;margin-top:18px">
         <b style="font-size:16px">Official Channels</b>
         <p class="hint" style="margin-top:6px">Ye channels homepage ke "Our Official Channels" section ma dikhte hain. Naam aur meta line badal kar Save karein, ya Delete kar dein.</p>
         <div id="ofcList" style="margin-top:12px"></div>
@@ -235,12 +253,12 @@ function render() {
   const linkRow = (l) => `<div class="arow">${logoTag(l)}
     <div class="info"><b>${esc(l.title)}</b> <span class="st ${l.status}">${l.status}</span>
     ${l.featuredUntil > now ? '<span class="st active">Featured till ' + new Date(l.featuredUntil).toLocaleDateString('en-GB') + '</span>' : ''}
-    <small>${esc(l.category)} · ${l.clicks || 0} clicks · ${esc(l.date || '')}${l.contact ? ' · WA ' + esc(l.contact) : ''}</small>
+    <small>${esc(l.category)} · ${l.clicks || 0} clicks · ${l.refs || 0} visitors brought · ${((l.weekClicks || 0) + (l.weekRefs || 0))} pts this week · ${esc(l.date || '')}${l.contact ? ' · WA ' + esc(l.contact) : ''}</small>
     <small><a href="${esc(l.url)}" target="_blank" rel="noopener" style="color:var(--lime2)">${esc(l.url)}</a></small>
     <small>${esc(l.description)}</small></div>
     <span style="display:flex;gap:7px;flex-wrap:wrap">
       ${l.status !== 'approved' ? `<button class="abtn ok" onclick="act({action:'approve',id:'${l.id}'})">Approve</button>` : ''}
-      ${l.status === 'approved' ? `<button class="abtn goldb" onclick="feature('${l.id}')">Feature 7d</button><button class="abtn goldb" onclick="act({action:'feature',id:'${l.id}',days:0})">Unfeature</button>` : ''}
+      ${l.status === 'approved' ? `<button class="abtn goldb" onclick="feature('${l.id}')">Feature 7d</button><button class="abtn goldb" onclick="act({action:'feature',id:'${l.id}',days:0})">Unfeature</button><button class="abtn" onclick="act({action:'renew',id:'${l.id}'})">Renew 30d</button>` : ''}
       ${l.status !== 'rejected' ? `<button class="abtn" onclick="act({action:'reject',id:'${l.id}'})">Reject</button>` : ''}
       <button class="abtn danger" onclick="if(confirm('Delete this link?'))act({action:'delete',id:'${l.id}'})">Delete</button>
     </span></div>`;
@@ -273,7 +291,10 @@ function render() {
   document.getElementById('sPriceF').value = s.priceFeatured ?? '';
   document.getElementById('sPriceP').value = s.pricePinned ?? '';
   document.getElementById('sAdminUser').value = s.adminUser || USER || 'admin';
+  document.getElementById('sPromoOn').checked = s.promoOn !== false;
+  document.getElementById('sPromoText').value = s.promoText || '';
   renderOfficials();
+  renderSuggestedAdmin();
 }
 function feature(id) { act({ action: 'feature', id, days: 7 }); }
 function ofcLogo(o) {
@@ -315,6 +336,49 @@ async function addOfficial() {
   if (!d.ok) { el.textContent = d.error || 'Failed'; el.style.display = 'block'; return; }
   document.getElementById('oUrl').value = ''; document.getElementById('oName').value = ''; document.getElementById('oMeta').value = '';
   alert('Official channel added: ' + d.name);
+  load();
+}
+async function savePromo() {
+  const body = { action: 'saveSettings', promoOn: document.getElementById('sPromoOn').checked, promoText: document.getElementById('sPromoText').value.trim() };
+  const r = await fetch(API, { method: 'POST', headers: H(), body: JSON.stringify(body) });
+  const d = await r.json();
+  const el = document.getElementById('promoErr');
+  if (!d.ok) { el.textContent = d.error || 'Failed'; el.style.display = 'block'; return; }
+  el.style.display = 'none'; alert('Promo strip saved.'); load();
+}
+function renderSuggestedAdmin() {
+  const box = document.getElementById('sgcList');
+  if (!box) return;
+  const list = (DB.settings && Array.isArray(DB.settings.suggested)) ? DB.settings.suggested : [];
+  box.innerHTML = list.length ? list.map(o => `<div class="arow">${ofcLogo(o)}
+    <div class="info"><b>${esc(o.name)}</b>
+    <small><a href="${esc(o.url)}" target="_blank" rel="noopener" style="color:var(--lime2)">${esc(o.url)}</a></small>
+    <span style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px">
+      <input type="text" id="sgn-${o.id}" value="${esc(o.name)}" maxlength="80" style="flex:1;min-width:140px" placeholder="Name">
+      <input type="text" id="sgm-${o.id}" value="${esc(o.meta || '')}" maxlength="60" style="flex:1;min-width:110px" placeholder="Meta line">
+    </span></div>
+    <span style="display:flex;gap:7px;flex-wrap:wrap">
+      <button class="abtn ok" onclick="editSuggested('${o.id}')">Save</button>
+      <button class="abtn danger" onclick="if(confirm('Delete this suggested channel?'))act({action:'deleteSuggested',id:'${o.id}'})">Delete</button>
+    </span></div>`).join('') : '<p style="color:var(--mut);font-size:14px">No suggested channels yet.</p>';
+}
+async function editSuggested(id) {
+  const body = { action: 'editSuggested', id, name: document.getElementById('sgn-' + id).value.trim(), meta: document.getElementById('sgm-' + id).value.trim() };
+  const r = await fetch(API, { method: 'POST', headers: H(), body: JSON.stringify(body) });
+  const d = await r.json();
+  if (!d.ok) { alert(d.error || 'Failed'); return; }
+  load();
+}
+async function addSuggested() {
+  const el = document.getElementById('sgcErr');
+  const body = { action: 'addSuggested', url: document.getElementById('gUrl').value.trim(), name: document.getElementById('gName').value.trim(), meta: document.getElementById('gMeta').value.trim() };
+  if (!body.url) { el.textContent = 'Please paste a channel link.'; el.style.display = 'block'; return; }
+  el.style.display = 'none';
+  const r = await fetch(API, { method: 'POST', headers: H(), body: JSON.stringify(body) });
+  const d = await r.json();
+  if (!d.ok) { el.textContent = d.error || 'Failed'; el.style.display = 'block'; return; }
+  document.getElementById('gUrl').value = ''; document.getElementById('gName').value = ''; document.getElementById('gMeta').value = '';
+  alert('Suggested channel added: ' + d.name);
   load();
 }
 async function viewShot(id) {

@@ -135,6 +135,14 @@ const FOOT = `<footer><div class="wrap frow">
   <span>Free listings, reviewed by hand. Featured placements are paid.</span>
   <span style="display:flex;gap:16px"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a><a href="submit.html">Submit</a></span>
   <span>© 2026 SIGMA LinkHub</span>
+</div>
+<div class="wrap" style="display:flex;gap:9px 18px;flex-wrap:wrap;align-items:center;margin-top:18px;padding-top:18px;border-top:1px solid var(--line2)">
+  <b style="color:var(--txt)">Popular Pages:</b>
+  <a href="new-whatsapp-group-links.html">New WhatsApp Group Links</a>
+  <a href="best-whatsapp-group-links.html">Best WhatsApp Group Links</a>
+  <a href="pakistan-whatsapp-group-links.html">Pakistan WhatsApp Group Links</a>
+  <a href="jobs-whatsapp-group-links.html">Jobs WhatsApp Group Links</a>
+  <a href="islamic-whatsapp-group-links.html">Islamic WhatsApp Group Links</a>
 </div></footer>`;
 function mountChrome(active) {
   document.getElementById('chrome-nav').innerHTML = NAV(active);

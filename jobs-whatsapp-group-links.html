@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Govt Jobs WhatsApp Group Links 2026 | SIGMA LinkHub</title>
+<meta name="description" content="Govt jobs WhatsApp group links and job update channels on SIGMA LinkHub. Join free for the latest Pakistan job alerts and rozgar updates, or submit your own jobs group link.">
+<meta name="keywords" content="govt jobs whatsapp group links, jobs whatsapp group links, whatsapp group links, pakistan jobs whatsapp group, rozgar whatsapp group, join whatsapp groups">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://links.gbadventure.vip/jobs-whatsapp-group-links.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SIGMA LinkHub">
+<meta property="og:title" content="Govt Jobs WhatsApp Group Links 2026 | SIGMA LinkHub">
+<meta property="og:description" content="Govt jobs WhatsApp group links and job update channels on SIGMA LinkHub. Join free for the latest Pakistan job alerts and rozgar updates, or submit your own jobs group link.">
+<meta property="og:url" content="https://links.gbadventure.vip/jobs-whatsapp-group-links.html">
+<meta property="og:image" content="https://links.gbadventure.vip/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://links.gbadventure.vip/og-image.jpg">
+<meta name="twitter:title" content="Govt Jobs WhatsApp Group Links 2026 | SIGMA LinkHub">
+<meta name="twitter:description" content="Govt jobs WhatsApp group links and job update channels on SIGMA LinkHub. Join free for the latest Pakistan job alerts and rozgar updates, or submit your own jobs group link.">
+<meta name="theme-color" content="#060805">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23a3e635'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=13">
+</head>
+<body>
+<div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
+<div id="chrome-nav"></div>
+
+<header class="wrap hero">
+  <div>
+    <span class="pill"><span class="live"></span> Jobs & rozgar — 2026</span>
+    <h1>Govt jobs WhatsApp group <span class="it">links</span></h1>
+    <p class="lead">WhatsApp groups and channels that share government job announcements and rozgar updates. Join one free and get new job alerts on your phone — or, if you run a jobs group or channel, submit your link free and reach more job seekers.</p>
+    <div class="herocta">
+      <a class="btn" href="submit.html">Submit Your Link — Free</a>
+      <a class="btn ghost" href="index.html#directory">Browse the Full Directory</a>
+    </div>
+  </div>
+</header>
+
+<section class="wrap">
+  <div class="kicker">Jobs</div>
+  <div class="shead"><div><h2>Jobs <em>listings</em></h2></div></div>
+  <p id="pageNote" style="display:none;color:var(--mut);font-size:14.5px;line-height:1.65;text-align:center;max-width:640px;margin:-14px auto 24px"></p>
+  <div class="grid3" id="linkGrid"><div class="spin"></div></div>
+</section>
+
+<div class="wrap"><div class="cta reveal">
+  <h2>Your link could be live <span style="color:var(--lime2)">tonight</span>.</h2>
+  <p>Free submission takes under a minute. Featured takes you straight to the top.</p>
+  <div class="ctabtns">
+    <a class="btn" href="submit.html" style="font-size:15.5px;padding:14px 30px">Submit Your Link — Free</a>
+    <a class="btn gold" href="checkout.html" style="font-size:15.5px;padding:14px 30px">Paid Promotion</a>
+  </div>
+</div></div>
+
+<div id="chrome-foot"></div>
+
+<script src="icons.js?v=7"></script>
+<script>
+const API = "https://tallu-broq-api.vercel.app/api/linkhub";
+mountChrome('');
+const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function cardHTML(l) {
+  const badge = l.featured ? `<span class="fbadge">${I.star} FEATURED</span>` : '';
+  return `<article class="lcard${l.featured ? ' featured' : ''}">${badge}
+    <div class="top">${logoHTML(l, API)}<div style="min-width:0">
+      <div class="cat">${brandIcon(l.category)} ${esc(l.category)}</div>
+      <h3>${esc(l.title)}</h3></div></div>
+    <p>${esc(l.description)}</p>
+    <div class="meta"><span>${I.users} ${l.clicks} clicks</span><span>${I.clock} ${esc(l.date || '')}</span></div>
+    <div class="row"><a class="join" href="${API}?go=${l.id}" target="_blank" rel="noopener">Join Now ${I.ext}</a>
+    <a class="promo" href="checkout.html?link=${l.id}" title="Promote this link">${I.bolt}</a></div></article>`;
+}
+const EMPTY = `<div class="empty" style="grid-column:1/-1"><b>No jobs group links listed yet</b><p>Be the first — submit your jobs WhatsApp group or channel link free and it will appear here after review.</p><a class="btn" href="submit.html">Submit Your Link</a></div>`;
+function pick(ALL) {
+  const re = /(job|jobs|rozgar|nokri)/i;
+  const list = ALL.filter(l => re.test((l.title || '') + ' ' + (l.description || '') + ' ' + (l.category || '')));
+  return { list, note: '' };
+}
+fetch(API).then(r => r.json()).then(d => {
+  const ALL = d.links || [];
+  const { list, note } = pick(ALL);
+  if (note) { const n = document.getElementById('pageNote'); n.textContent = note; n.style.display = 'block'; }
+  const g = document.getElementById('linkGrid');
+  g.innerHTML = list.length ? list.map(cardHTML).join('') : EMPTY;
+  if (typeof revealInit === 'function') revealInit();
+}).catch(() => {
+  document.getElementById('linkGrid').innerHTML = '<div class="empty" style="grid-column:1/-1"><b>Directory is loading slowly</b><p>Please refresh in a moment.</p></div>';
+});
+</script>
+</body>
+</html>

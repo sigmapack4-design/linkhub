@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Islamic WhatsApp Group Links – November 2026 | SIGMA LinkHub</title>
+<meta name="description" content="Islamic WhatsApp group links and channel links on SIGMA LinkHub — Quran, namaz and deen communities to join free. Submit your own Islamic group or channel link for free promotion.">
+<meta name="keywords" content="islamic whatsapp group links, whatsapp group links, quran whatsapp group, islamic whatsapp channel links, join whatsapp groups, submit whatsapp group link">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://links.gbadventure.vip/islamic-whatsapp-group-links.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SIGMA LinkHub">
+<meta property="og:title" content="Islamic WhatsApp Group Links – November 2026 | SIGMA LinkHub">
+<meta property="og:description" content="Islamic WhatsApp group links and channel links on SIGMA LinkHub — Quran, namaz and deen communities to join free. Submit your own Islamic group or channel link for free promotion.">
+<meta property="og:url" content="https://links.gbadventure.vip/islamic-whatsapp-group-links.html">
+<meta property="og:image" content="https://links.gbadventure.vip/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://links.gbadventure.vip/og-image.jpg">
+<meta name="twitter:title" content="Islamic WhatsApp Group Links – November 2026 | SIGMA LinkHub">
+<meta name="twitter:description" content="Islamic WhatsApp group links and channel links on SIGMA LinkHub — Quran, namaz and deen communities to join free. Submit your own Islamic group or channel link for free promotion.">
+<meta name="theme-color" content="#060805">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23a3e635'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=13">
+</head>
+<body>
+<div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
+<div id="chrome-nav"></div>
+
+<header class="wrap hero">
+  <div>
+    <span class="pill"><span class="live"></span> Islamic — November 2026</span>
+    <h1>Islamic WhatsApp group <span class="it">links</span></h1>
+    <p class="lead">Islamic WhatsApp groups and channels — Quran learning, namaz reminders and deen content — listed on LinkHub and reviewed by hand. Join one free, or submit your own Islamic group or channel link and reach more people.</p>
+    <div class="herocta">
+      <a class="btn" href="submit.html">Submit Your Link — Free</a>
+      <a class="btn ghost" href="index.html#directory">Browse the Full Directory</a>
+    </div>
+  </div>
+</header>
+
+<section class="wrap">
+  <div class="kicker">Islamic</div>
+  <div class="shead"><div><h2>Islamic <em>listings</em></h2></div></div>
+  <p id="pageNote" style="display:none;color:var(--mut);font-size:14.5px;line-height:1.65;text-align:center;max-width:640px;margin:-14px auto 24px"></p>
+  <div class="grid3" id="linkGrid"><div class="spin"></div></div>
+</section>
+
+<div class="wrap"><div class="cta reveal">
+  <h2>Your link could be live <span style="color:var(--lime2)">tonight</span>.</h2>
+  <p>Free submission takes under a minute. Featured takes you straight to the top.</p>
+  <div class="ctabtns">
+    <a class="btn" href="submit.html" style="font-size:15.5px;padding:14px 30px">Submit Your Link — Free</a>
+    <a class="btn gold" href="checkout.html" style="font-size:15.5px;padding:14px 30px">Paid Promotion</a>
+  </div>
+</div></div>
+
+<div id="chrome-foot"></div>
+
+<script src="icons.js?v=7"></script>
+<script>
+const API = "https://tallu-broq-api.vercel.app/api/linkhub";
+mountChrome('');
+const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function cardHTML(l) {
+  const badge = l.featured ? `<span class="fbadge">${I.star} FEATURED</span>` : '';
+  return `<article class="lcard${l.featured ? ' featured' : ''}">${badge}
+    <div class="top">${logoHTML(l, API)}<div style="min-width:0">
+      <div class="cat">${brandIcon(l.category)} ${esc(l.category)}</div>
+      <h3>${esc(l.title)}</h3></div></div>
+    <p>${esc(l.description)}</p>
+    <div class="meta"><span>${I.users} ${l.clicks} clicks</span><span>${I.clock} ${esc(l.date || '')}</span></div>
+    <div class="row"><a class="join" href="${API}?go=${l.id}" target="_blank" rel="noopener">Join Now ${I.ext}</a>
+    <a class="promo" href="checkout.html?link=${l.id}" title="Promote this link">${I.bolt}</a></div></article>`;
+}
+const EMPTY = `<div class="empty" style="grid-column:1/-1"><b>No Islamic group links listed yet</b><p>Be the first — submit your Islamic WhatsApp group or channel link free and it will appear here after review.</p><a class="btn" href="submit.html">Submit Your Link</a></div>`;
+function pick(ALL) {
+  const re = /(islamic|islam|quran|namaz|deen)/i;
+  const list = ALL.filter(l => re.test((l.title || '') + ' ' + (l.description || '') + ' ' + (l.category || '')));
+  return { list, note: '' };
+}
+fetch(API).then(r => r.json()).then(d => {
+  const ALL = d.links || [];
+  const { list, note } = pick(ALL);
+  if (note) { const n = document.getElementById('pageNote'); n.textContent = note; n.style.display = 'block'; }
+  const g = document.getElementById('linkGrid');
+  g.innerHTML = list.length ? list.map(cardHTML).join('') : EMPTY;
+  if (typeof revealInit === 'function') revealInit();
+}).catch(() => {
+  document.getElementById('linkGrid').innerHTML = '<div class="empty" style="grid-column:1/-1"><b>Directory is loading slowly</b><p>Please refresh in a moment.</p></div>';
+});
+</script>
+</body>
+</html>

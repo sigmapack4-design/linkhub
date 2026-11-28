@@ -48,6 +48,7 @@
       <p class="hint" style="margin-top:6px">Paste any group / channel / site link — its REAL name and logo are fetched automatically and it goes LIVE instantly.</p>
       <label>Link *</label><input type="url" id="aUrl" placeholder="https://chat.whatsapp.com/…">
       <div class="logoprev" id="aPrev" style="display:none"></div>
+      <label>Name <small>(only if auto-fetch fails)</small></label><input type="text" id="aName" maxlength="80" placeholder="Group / channel name">
       <label>Category</label>
       <select id="aCat"><option>WhatsApp Group</option><option>WhatsApp Channel</option><option>Telegram</option><option>YouTube</option><option>TikTok</option><option>Instagram</option><option>Facebook</option><option>Website</option><option>Other</option></select>
       <label>Description <small>(optional)</small></label><input type="text" id="aDesc" maxlength="220" placeholder="Short line about this link">
@@ -92,6 +93,16 @@
         <div class="err" id="credErr"></div>
         <button class="btn block" style="margin-top:18px" onclick="changeCreds()">Update Login</button>
       </div>
+      <div class="fcard" style="max-width:560px;margin-top:18px">
+        <b style="font-size:16px">Official Channels</b>
+        <p class="hint" style="margin-top:6px">Ye channels homepage ke "Our Official Channels" section ma dikhte hain. Naam aur meta line badal kar Save karein, ya Delete kar dein.</p>
+        <div id="ofcList" style="margin-top:12px"></div>
+        <label>Channel link *</label><input type="url" id="oUrl" placeholder="https://whatsapp.com/channel/…">
+        <label>Name <small>(optional — sirf tab jab auto-fetch na ho)</small></label><input type="text" id="oName" maxlength="80" placeholder="Channel name">
+        <label>Meta line <small>(optional, e.g. 615 followers)</small></label><input type="text" id="oMeta" maxlength="60" placeholder="615 followers">
+        <div class="err" id="ofcErr"></div>
+        <button class="btn block" style="margin-top:16px" onclick="addOfficial()">Add Official Channel</button>
+      </div>
     </div>
   </div>
 </main>
@@ -101,8 +112,8 @@
 <script>
 const API = "https://tallu-broq-api.vercel.app/api/linkhub";
 mountChrome('');
-let PASS = sessionStorage.getItem('lh-pass') || '';
-let USER = sessionStorage.getItem('lh-user') || 'admin';
+let PASS = localStorage.getItem('lh-pass') || '';
+let USER = localStorage.getItem('lh-user') || 'admin';
 let DB = { links: [], orders: [], settings: {} };
 const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const H = () => ({ 'Content-Type': 'application/json', 'x-admin-pass': PASS, 'x-admin-user': USER });
@@ -111,9 +122,9 @@ async function doLogin() {
   USER = document.getElementById('user').value.trim() || 'admin';
   PASS = document.getElementById('pass').value.trim();
   const ok = await load(true);
-  if (ok) { sessionStorage.setItem('lh-pass', PASS); sessionStorage.setItem('lh-user', USER); }
+  if (ok) { localStorage.setItem('lh-pass', PASS); localStorage.setItem('lh-user', USER); }
 }
-function logout() { sessionStorage.removeItem('lh-pass'); sessionStorage.removeItem('lh-user'); location.reload(); }
+function logout() { localStorage.removeItem('lh-pass'); localStorage.removeItem('lh-user'); location.reload(); }
 function tab(t) {
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   ['links', 'orders', 'traffic', 'settings'].forEach(x => document.getElementById('pane-' + x).style.display = x === t ? 'block' : 'none');
@@ -142,13 +153,13 @@ setInterval(() => {
 }, 30000);
 async function adminAdd() {
   const el = document.getElementById('aErr');
-  const body = { action: 'addLink', url: document.getElementById('aUrl').value.trim(), category: document.getElementById('aCat').value, description: document.getElementById('aDesc').value.trim() };
+  const body = { action: 'addLink', url: document.getElementById('aUrl').value.trim(), title: document.getElementById('aName').value.trim(), category: document.getElementById('aCat').value, description: document.getElementById('aDesc').value.trim() };
   if (!body.url) { el.textContent = 'Please paste a link.'; el.style.display = 'block'; return; }
   el.style.display = 'none';
   const r = await fetch(API, { method: 'POST', headers: H(), body: JSON.stringify(body) });
   const d = await r.json();
   if (!d.ok) { el.textContent = d.error || 'Failed'; el.style.display = 'block'; return; }
-  document.getElementById('aUrl').value = ''; document.getElementById('aDesc').value = '';
+  document.getElementById('aUrl').value = ''; document.getElementById('aName').value = ''; document.getElementById('aDesc').value = '';
   document.getElementById('aPrev').style.display = 'none';
   alert('Added LIVE: ' + d.title + (d.logoFound ? ' (logo found)' : ' (no logo found)'));
   load();
@@ -181,7 +192,7 @@ async function changeCreds() {
   if (!d.ok) { el.textContent = d.error || 'Failed'; el.style.display = 'block'; return; }
   el.style.display = 'none';
   USER = u; PASS = p;
-  sessionStorage.setItem('lh-user', u); sessionStorage.setItem('lh-pass', p);
+  localStorage.setItem('lh-user', u); localStorage.setItem('lh-pass', p);
   document.getElementById('sAdminPass').value = '';
   alert('Login updated — new username: ' + u);
   load();
@@ -262,8 +273,50 @@ function render() {
   document.getElementById('sPriceF').value = s.priceFeatured ?? '';
   document.getElementById('sPriceP').value = s.pricePinned ?? '';
   document.getElementById('sAdminUser').value = s.adminUser || USER || 'admin';
+  renderOfficials();
 }
 function feature(id) { act({ action: 'feature', id, days: 7 }); }
+function ofcLogo(o) {
+  const init = (o.name || 'C').charAt(0).toUpperCase();
+  if (o.logoFile) return `<img src="${API}?logo=${o.id}" alt="">`;
+  if (o.logoUrl) return `<img src="${esc(o.logoUrl)}" alt="" onerror="this.outerHTML='<div class=\\'fb\\'>${init}</div>'">`;
+  return `<div class="fb">${init}</div>`;
+}
+function renderOfficials() {
+  const box = document.getElementById('ofcList');
+  if (!box) return;
+  const ofs = (DB.settings && Array.isArray(DB.settings.official)) ? DB.settings.official : [];
+  box.innerHTML = ofs.length ? ofs.map(o => `<div class="arow">${ofcLogo(o)}
+    <div class="info"><b>${esc(o.name)}</b>
+    <small><a href="${esc(o.url)}" target="_blank" rel="noopener" style="color:var(--lime2)">${esc(o.url)}</a></small>
+    <span style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px">
+      <input type="text" id="ofn-${o.id}" value="${esc(o.name)}" maxlength="80" style="flex:1;min-width:140px" placeholder="Name">
+      <input type="text" id="ofm-${o.id}" value="${esc(o.meta || '')}" maxlength="60" style="flex:1;min-width:110px" placeholder="Meta line">
+    </span></div>
+    <span style="display:flex;gap:7px;flex-wrap:wrap">
+      <button class="abtn ok" onclick="editOfficial('${o.id}')">Save</button>
+      <button class="abtn danger" onclick="if(confirm('Delete this official channel?'))act({action:'deleteOfficial',id:'${o.id}'})">Delete</button>
+    </span></div>`).join('') : '<p style="color:var(--mut);font-size:14px">No official channels yet.</p>';
+}
+async function editOfficial(id) {
+  const body = { action: 'editOfficial', id, name: document.getElementById('ofn-' + id).value.trim(), meta: document.getElementById('ofm-' + id).value.trim() };
+  const r = await fetch(API, { method: 'POST', headers: H(), body: JSON.stringify(body) });
+  const d = await r.json();
+  if (!d.ok) { alert(d.error || 'Failed'); return; }
+  load();
+}
+async function addOfficial() {
+  const el = document.getElementById('ofcErr');
+  const body = { action: 'addOfficial', url: document.getElementById('oUrl').value.trim(), name: document.getElementById('oName').value.trim(), meta: document.getElementById('oMeta').value.trim() };
+  if (!body.url) { el.textContent = 'Please paste a channel link.'; el.style.display = 'block'; return; }
+  el.style.display = 'none';
+  const r = await fetch(API, { method: 'POST', headers: H(), body: JSON.stringify(body) });
+  const d = await r.json();
+  if (!d.ok) { el.textContent = d.error || 'Failed'; el.style.display = 'block'; return; }
+  document.getElementById('oUrl').value = ''; document.getElementById('oName').value = ''; document.getElementById('oMeta').value = '';
+  alert('Official channel added: ' + d.name);
+  load();
+}
 async function viewShot(id) {
   const r = await fetch(API + '?shot=' + id, { headers: { 'x-admin-pass': PASS, 'x-admin-user': USER } });
   if (!r.ok) { alert('Screenshot not found'); return; }

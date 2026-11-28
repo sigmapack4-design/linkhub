@@ -265,9 +265,11 @@ fetch(API).then(r => r.json()).then(d => {
 const SIGMA_CHANNELS = [
   { name: "SIGMA (LWS)", initials: "SL", img: "img/ch-1.jpg", fol: "615 followers", desc: "Free courses, methods, tricks and job updates.", url: "https://whatsapp.com/channel/0029VbE0bx5BKfhvceuZrE1I" },
   { name: "SIGMA LWS - Jobs Updates", initials: "SJ", img: "img/ch-2.jpg", fol: "123 followers", desc: "Latest job updates and openings, posted daily.", url: "https://whatsapp.com/channel/0029Vb8pZZq0wajvQilzCJ3s" },
-  { name: "GB Adventure", initials: "GB", img: "img/ch-3.jpg", fol: "27 followers", desc: "Travel With Sawan Baltistani - tours, travel updates and offers from Gilgit-Baltistan.", url: "https://whatsapp.com/channel/0029VbDH7U29xVJnMUF8DK30" }
+  { name: "GB Adventure", initials: "GB", img: "img/ch-3.jpg", fol: "27 followers", desc: "Travel With Sawan Baltistani - tours, travel updates and offers from Gilgit-Baltistan.", url: "https://whatsapp.com/channel/0029VbDH7U29xVJnMUF8DK30" },
+  { name: "Learn With Abdullah", initials: "LA", img: "https://tallu-broq-api.vercel.app/api/linkhub?logo=mx013kxpwbnha", fol: "Tech Channel", desc: "Tech tutorials, tips and digital learning content.", url: "https://whatsapp.com/channel/0029VbBcpfi002TERvnQT91i" }
 ];
-document.getElementById("sigmaChannelGrid").innerHTML = SIGMA_CHANNELS.map(c => `
+const channelGrid = document.getElementById("sigmaChannelGrid");
+channelGrid.innerHTML = SIGMA_CHANNELS.map(c => `
   <article class="sigma-channel reveal">
     <div class="sigma-channel-logo">${c.initials}<img src="${c.img}" alt="${c.name} logo" loading="lazy" onerror="this.remove()"></div>
     <h3>${c.name}</h3>
@@ -276,6 +278,27 @@ document.getElementById("sigmaChannelGrid").innerHTML = SIGMA_CHANNELS.map(c => 
     <a class="sigma-follow" href="${c.url}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="${P.whatsapp}"/></svg>Follow Channel</a>
   </article>`).join("");
 if (typeof revealInit === "function") revealInit();
+/* Official channels are managed from the admin panel (settings.official).
+   When the API returns them, they replace the static fallback above. */
+(function () {
+  const escH = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const initials = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'CH';
+  fetch(API).then(r => r.json()).then(d => {
+    const ofs = d && d.settings && Array.isArray(d.settings.official) ? d.settings.official : [];
+    if (!ofs.length) return;
+    channelGrid.innerHTML = ofs.map(o => {
+      const img = o.logoFile ? (API + "?logo=" + o.id) : (o.logoUrl || "");
+      return `
+  <article class="sigma-channel reveal">
+    <div class="sigma-channel-logo">${escH(initials(o.name))}${img ? `<img src="${escH(img)}" alt="${escH(o.name)} logo" loading="lazy" onerror="this.remove()">` : ''}</div>
+    <h3>${escH(o.name)}</h3>
+    <div class="chfol">${escH(o.meta || '')}</div>
+    <a class="sigma-follow" href="${escH(o.url)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="${P.whatsapp}"/></svg>Follow Channel</a>
+  </article>`;
+    }).join("");
+    if (typeof revealInit === "function") revealInit();
+  }).catch(() => {});
+})();
 </script>
 </body>
 </html>

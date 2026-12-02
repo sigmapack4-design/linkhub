@@ -94,6 +94,12 @@
         <div class="err" id="nErr"></div>
         <p class="hint" id="nResult" style="display:none;margin-top:10px"></p>
         <button class="btn block" style="margin-top:16px" onclick="sendNotify()">Send Notification</button>
+        <div style="border-top:1px solid var(--line,#2a2f1e);margin-top:20px;padding-top:16px">
+          <b style="font-size:15px">Admin Alerts</b>
+          <p class="hint" style="margin-top:6px">Get notified when users submit links, promos or orders — on THIS browser/device. Devices with alerts on: <b id="adminPushCount">–</b></p>
+          <p class="hint" id="adminPushNote" style="display:none;margin-top:8px"></p>
+          <button class="btn block" id="adminPushBtn" style="margin-top:12px" onclick="enableAdminAlerts()">Enable Admin Alerts</button>
+        </div>
       </div>
       <div class="fcard" style="max-width:560px;margin-top:18px">
         <b style="font-size:16px">Admin login</b>
@@ -235,6 +241,7 @@ async function load(fromLogin) {
     document.getElementById('dash').style.display = 'block';
     render();
     loadPushStats();
+    loadAdminPushStats();
     return true;
   } catch (e) {
     if (fromLogin) { const el = document.getElementById('loginErr'); el.textContent = e.message; el.style.display = 'block'; }
@@ -452,6 +459,58 @@ async function sendNotify() {
   res.textContent = 'Sent to ' + d.sent + ' of ' + d.total + ' subscribers (' + d.failed + ' failed, ' + d.pruned + ' removed).';
   res.style.display = 'block';
   loadPushStats();
+}
+/* ---- Admin Alerts: this browser/device gets a push whenever a user
+   submits a link, requests a promo or places an order. Subscriptions are
+   per-browser, so enable it on every device you want alerts on. ---- */
+function urlB64Admin(b64) {
+  const pad = '='.repeat((4 - (b64.length % 4)) % 4);
+  const s = (b64 + pad).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(s);
+  const arr = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+  return arr;
+}
+function adminPushNote(msg) { const n = document.getElementById('adminPushNote'); if (n) { n.textContent = msg; n.style.display = 'block'; } }
+function setAdminAlertsOn() {
+  const b = document.getElementById('adminPushBtn');
+  if (b) { b.textContent = 'Admin Alerts On'; b.disabled = true; b.style.opacity = '.75'; b.style.cursor = 'default'; }
+}
+async function loadAdminPushStats() {
+  try {
+    const r = await fetch(API, { method: 'POST', headers: H(), body: JSON.stringify({ action: 'adminPushStats' }) });
+    const d = await r.json();
+    if (d.ok) document.getElementById('adminPushCount').textContent = d.adminSubscribers;
+  } catch (e) { /* panel still works without the count */ }
+  /* If THIS browser already holds a subscription, reflect it on the button. */
+  try {
+    if (('serviceWorker' in navigator) && ('PushManager' in window)) {
+      const reg = await navigator.serviceWorker.getRegistration('/sw.js');
+      if (reg) { const sub = await reg.pushManager.getSubscription(); if (sub) setAdminAlertsOn(); }
+    }
+  } catch (e) { /* ignore — button stays available */ }
+}
+async function enableAdminAlerts() {
+  const supported = ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+  if (!supported) { adminPushNote('Push is not supported in this browser — open the admin panel in Chrome on your phone and tap Enable Admin Alerts there.'); return; }
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm === 'denied') { adminPushNote('Notifications are blocked in this browser — allow them from Site settings, then try again.'); return; }
+    if (perm !== 'granted') return;
+    const reg = await navigator.serviceWorker.register('/sw.js');
+    await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      const kr = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'pushKey' }) });
+      const kd = await kr.json();
+      if (!kd.ok || !kd.key) { adminPushNote('Could not get the push key — try again in a moment.'); return; }
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64Admin(kd.key) });
+    }
+    const r = await fetch(API, { method: 'POST', headers: H(), body: JSON.stringify({ action: 'adminPushSubscribe', subscription: sub.toJSON() }) });
+    const d = await r.json();
+    if (d.ok) { setAdminAlertsOn(); adminPushNote('Admin alerts are ON for this device.'); loadAdminPushStats(); }
+    else adminPushNote(d.error || 'Failed to enable admin alerts.');
+  } catch (e) { adminPushNote('Could not enable admin alerts here — open the admin panel in Chrome and try again.'); }
 }
 if (PASS) load();
 </script>

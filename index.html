@@ -79,6 +79,7 @@
       <a class="btn ghost" href="#directory">Browse the Directory</a>
       <button class="btn ghost" id="pushBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="pushBtnTxt">Enable Notifications</span></button>
     </div>
+    <p id="pushNote" style="display:none;color:var(--mut);font-size:13px;margin-top:10px"></p>
     <div class="trust">
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> No account needed</span>
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/></svg> Every link reviewed</span>
@@ -432,12 +433,17 @@ if (typeof revealInit === "function") revealInit();
 <script src="chatbot.js?v=1"></script>
 <script>
 /* Web Push: register the service worker; the hero button subscribes the
-   visitor so new-link alerts reach them even with the site closed. */
+   visitor so new-link alerts reach them even with the site closed.
+   The button is static HTML and is NEVER hidden — in browsers without push
+   support (e.g. WhatsApp's in-app browser) it stays visible and explains
+   itself via the note under it when tapped. */
 (function () {
   const btn = document.getElementById('pushBtn');
   const txt = document.getElementById('pushBtnTxt');
+  const note = document.getElementById('pushNote');
   if (!btn) return;
-  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { btn.style.display = 'none'; return; }
+  const showNote = (msg) => { if (note) { note.textContent = msg; note.style.display = 'block'; } };
+  const supported = ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
   const urlB64 = (b64) => {
     const pad = '='.repeat((4 - (b64.length % 4)) % 4);
     const s = (b64 + pad).replace(/-/g, '+').replace(/_/g, '/');
@@ -447,27 +453,34 @@ if (typeof revealInit === "function") revealInit();
     return arr;
   };
   const setOn = () => { if (txt) txt.textContent = 'Notifications On'; btn.disabled = true; btn.style.opacity = '.75'; btn.style.cursor = 'default'; };
-  navigator.serviceWorker.register('/sw.js').catch(() => {});
-  navigator.serviceWorker.ready
-    .then((reg) => reg.pushManager.getSubscription())
-    .then((sub) => { if (sub) setOn(); })
-    .catch(() => {});
+  if (supported) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.ready
+      .then((reg) => reg.pushManager.getSubscription())
+      .then((sub) => { if (sub) setOn(); })
+      .catch(() => {});
+  }
   btn.addEventListener('click', async () => {
+    if (!supported) {
+      showNote('Notifications need a full browser. Open this page in Chrome, then tap Enable Notifications again.');
+      return;
+    }
     try {
       const perm = await Notification.requestPermission();
+      if (perm === 'denied') { showNote('Notifications are blocked in this browser — allow them from Site settings (tap the lock icon in the address bar), then try again.'); return; }
       if (perm !== 'granted') return;
       const reg = await navigator.serviceWorker.ready;
       let sub = await reg.pushManager.getSubscription();
       if (!sub) {
         const kr = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'pushKey' }) });
         const kd = await kr.json();
-        if (!kd.ok || !kd.key) return;
+        if (!kd.ok || !kd.key) { showNote('Could not enable notifications right now — please try again in a moment.'); return; }
         sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64(kd.key) });
       }
       const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'pushSubscribe', subscription: sub.toJSON() }) });
       const d = await r.json();
-      if (d.ok) setOn();
-    } catch (e) { /* push blocked or unsupported — leave the button as-is */ }
+      if (d.ok) setOn(); else showNote('Could not enable notifications right now — please try again in a moment.');
+    } catch (e) { showNote('Could not enable notifications here — open this page in Chrome and try again.'); }
   });
 })();
 </script>

@@ -79,7 +79,7 @@
       <a class="btn ghost" href="#directory">Browse the Directory</a>
       <button class="btn ghost" id="pushBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="pushBtnTxt">Enable Notifications</span></button>
     </div>
-    <p id="pushNote" style="display:none;color:var(--mut);font-size:13px;margin-top:10px"></p>
+    <p id="pushNote" style="display:none;margin-top:12px;padding:10px 14px;border-radius:10px;background:#fff3cd;color:#664d03;border:1px solid #e6c34a;font-size:15px;font-weight:600;line-height:1.45"></p>
     <div class="trust">
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> No account needed</span>
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/></svg> Every link reviewed</span>
@@ -442,7 +442,7 @@ if (typeof revealInit === "function") revealInit();
   const txt = document.getElementById('pushBtnTxt');
   const note = document.getElementById('pushNote');
   if (!btn) return;
-  const showNote = (msg) => { if (note) { note.textContent = msg; note.style.display = 'block'; } };
+  const showNote = (msg) => { if (note) { note.textContent = msg; note.style.display = 'block'; note.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } };
   const supported = ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
   const urlB64 = (b64) => {
     const pad = '='.repeat((4 - (b64.length % 4)) % 4);

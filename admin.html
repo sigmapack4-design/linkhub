@@ -97,7 +97,7 @@
         <div style="border-top:1px solid var(--line,#2a2f1e);margin-top:20px;padding-top:16px">
           <b style="font-size:15px">Admin Alerts</b>
           <p class="hint" style="margin-top:6px">Get notified when users submit links, promos or orders — on THIS browser/device. Devices with alerts on: <b id="adminPushCount">–</b></p>
-          <p class="hint" id="adminPushNote" style="display:none;margin-top:8px"></p>
+          <p id="adminPushNote" style="display:none;margin-top:10px;padding:10px 14px;border-radius:10px;background:#fff3cd;color:#664d03;border:1px solid #e6c34a;font-size:15px;font-weight:600;line-height:1.45"></p>
           <button class="btn block" id="adminPushBtn" style="margin-top:12px" onclick="enableAdminAlerts()">Enable Admin Alerts</button>
         </div>
       </div>
@@ -471,7 +471,7 @@ function urlB64Admin(b64) {
   for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
   return arr;
 }
-function adminPushNote(msg) { const n = document.getElementById('adminPushNote'); if (n) { n.textContent = msg; n.style.display = 'block'; } }
+function adminPushNote(msg) { const n = document.getElementById('adminPushNote'); if (n) { n.textContent = msg; n.style.display = 'block'; n.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } }
 function setAdminAlertsOn() {
   const b = document.getElementById('adminPushBtn');
   if (b) { b.textContent = 'Admin Alerts On'; b.disabled = true; b.style.opacity = '.75'; b.style.cursor = 'default'; }

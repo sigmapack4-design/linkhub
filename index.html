@@ -20,6 +20,12 @@
 <meta name="twitter:title" content="SIGMA LinkHub — Free & Paid Link Promotion">
 <meta name="twitter:description" content="Submit your group or channel link free. Get real members. Featured promotion available.">
 <meta name="theme-color" content="#060805">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LinkHub">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23a3e635'/%3E%3C/svg%3E">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"SIGMA LinkHub","url":"https://links.gbadventure.vip/","description":"Free and paid promotion platform for WhatsApp groups, channels, Telegram, YouTube, TikTok, Instagram and Facebook links.","potentialAction":{"@type":"SearchAction","target":"https://links.gbadventure.vip/?q={query}","query-input":"required name=query"}}
@@ -36,7 +42,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <style>
 #promoStrip{background:linear-gradient(90deg,#052e16,#065f46,#052e16);border-bottom:1px solid rgba(0,230,118,.35);color:#d1fae5;font-size:13.5px}
 #promoStrip .psin{max-width:1180px;margin:0 auto;padding:9px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
@@ -65,6 +71,7 @@
 </head>
 <body>
 <div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
+<div id="announceBar" style="display:none"></div>
 <div id="promoStrip" style="display:none"></div>
 <div id="chrome-nav"></div>
 
@@ -73,11 +80,12 @@
     <span class="pill"><span class="live"></span> Free link promotion — live now</span>
     <h1>Your group deserves <span class="it">more members</span><svg viewBox="0 0 24 24" fill="#00e676" style="width:.6em;height:.6em;vertical-align:.28em;margin-left:.06em"><path d="M12 1c.9 5.8 2.9 8.9 11 11-8.1 2.1-10.1 5.2-11 11C11.1 17.2 9.1 14.1 1 12 9.1 9.9 11.1 6.8 12 1z"/></svg></h1>
     <p class="lead">LinkHub is a public directory where people discover WhatsApp groups, channels and creator pages. List yours free — your logo is pulled in automatically — or take a Featured slot and sit on top.</p>
-    <div class="searchbox"><span id="searchIc"></span><input id="q" type="text" placeholder="Search groups, channels, topics…"><a class="btn" href="#directory">Search</a></div>
+    <div class="searchbox"><span id="searchIc"></span><input id="q" type="text" placeholder="Search groups, channels, topics…" autocomplete="off"><a class="btn" href="#directory">Search</a><div id="suggest" class="suggest" style="display:none"></div></div>
     <div class="herocta">
       <a class="btn" href="submit.html">Submit Your Link — Free</a>
       <a class="btn ghost" href="#directory">Browse the Directory</a>
       <button class="btn ghost" id="pushBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="pushBtnTxt">Enable Notifications</span></button>
+      <button class="btn ghost" id="installBtn" type="button" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span>Install App</span></button>
     </div>
     <p id="pushNote" style="display:none;margin-top:12px;padding:10px 14px;border-radius:10px;background:#fff3cd;color:#664d03;border:1px solid #e6c34a;font-size:15px;font-weight:600;line-height:1.45"></p>
     <div class="trust">
@@ -108,6 +116,30 @@
   <div class="grid3" id="featuredGrid"><div class="spin"></div></div>
 </section>
 
+<section class="wrap" id="endingsoon" style="display:none">
+  <div class="kicker">Do not miss out</div>
+  <div class="shead"><div><h2>Ending <em>soon</em></h2><p>These Featured promotions finish within 24 hours — join while they are on top.</p></div></div>
+  <div class="grid3" id="endingGrid"></div>
+</section>
+
+<section class="wrap" id="trending" style="display:none">
+  <div class="kicker">Hot right now</div>
+  <div class="shead"><div><h2>Trending <em>today</em></h2><p>The listings getting the most clicks this week.</p></div></div>
+  <div class="grid3" id="trendingGrid"></div>
+</section>
+
+<section class="wrap" id="newweek" style="display:none">
+  <div class="kicker">Just landed</div>
+  <div class="shead"><div><h2>New <em>this week</em></h2><p>Fresh listings added in the last 7 days.</p></div></div>
+  <div class="grid3" id="newGrid"></div>
+</section>
+
+<section class="wrap" id="mostclicked" style="display:none">
+  <div class="kicker">All-time favourites</div>
+  <div class="shead"><div><h2>Most clicked <em>this month</em></h2><p>The listings our visitors open more than any others.</p></div></div>
+  <div class="grid3" id="mostGrid"></div>
+</section>
+
 <section class="wrap" id="suggested" style="display:none">
   <div class="kicker">Community picks</div>
   <div class="shead"><div><h2>Suggested <em>channels</em></h2><p>These channels promoted LinkHub — so we promote them back, right at the top.</p></div></div>
@@ -120,6 +152,19 @@
   <div class="cattiles" id="cattiles"></div>
   <div class="filters">
     <span id="filterBtns"></span>
+  </div>
+  <div class="filters" style="margin-top:10px">
+    <span class="flabel">Platform</span>
+    <span id="platformBtns"></span>
+  </div>
+  <div class="filters" id="langRow" style="margin-top:10px;display:none">
+    <span class="flabel">Language</span>
+    <span id="langBtns"></span>
+  </div>
+  <div class="filters" id="regionRow" style="margin-top:10px;display:none">
+    <span class="flabel">Region</span>
+    <span id="regionBtns"></span>
+    <button class="fbtn" id="savedBtn" type="button" onclick="toggleSavedView()" style="margin-left:10px">Saved</button>
   </div>
   <div class="stats" style="margin-bottom:22px">
     <div class="stat"><div class="n" id="stLinks">–</div><div class="l">Live listings</div></div>
@@ -147,18 +192,30 @@
 
 <section class="wrap" id="pricing">
   <div class="kicker">Pricing</div>
-  <div class="shead"><div><h2>Free forever. <em>Featured when you want speed.</em></h2><p>Payment by SadaPay — order at checkout, upload the screenshot, we activate.</p></div></div>
+  <div class="shead"><div><h2>Free forever. <em>Featured when you want speed.</em></h2><p>Order at checkout, upload the payment screenshot, we verify and activate.</p></div></div>
   <div class="grid3">
     <div class="price reveal"><h3><span data-ic="link"></span> Free Listing</h3><div class="amt">Rs 0</div><div class="sub">for everyone, always</div>
       <ul><li><span data-ic="check"></span>Directory listing with your logo</li><li><span data-ic="check"></span>Listed under your platform category</li><li><span data-ic="check"></span>Click counter on your card</li><li><span data-ic="check"></span>Reviewed and live within 24 hours</li></ul>
       <a class="btn ghost block" href="submit.html">Submit Free</a></div>
-    <div class="price pop reveal"><span class="ptag">MOST CHOSEN</span><h3><span data-ic="star"></span> Featured — 7 Days</h3><div class="amt" id="priceF">Rs 200</div><div class="sub">one week at the very top</div>
-      <ul><li><span data-ic="check"></span>Homepage Featured section</li><li><span data-ic="check"></span>Gold Featured badge on your card</li><li><span data-ic="check"></span>First in search and category results</li><li><span data-ic="check"></span>Activated after payment check, within 24 hours</li></ul>
-      <a class="btn gold block" href="checkout.html?plan=featured7">Go Featured</a></div>
+    <div class="price pop reveal"><span class="ptag">MOST CHOSEN</span><h3><span data-ic="star"></span> Featured</h3><div class="amt" id="priceF">Rs 200</div><div class="sub" id="featSub">7 days at the very top</div>
+      <div class="durpills" role="group" aria-label="Featured duration">
+        <button type="button" class="dpill" data-fdays="1">1 Day</button>
+        <button type="button" class="dpill on" data-fdays="7">7 Days</button>
+        <button type="button" class="dpill" data-fdays="30">30 Days</button>
+      </div>
+      <ul><li><span data-ic="check"></span>Homepage Featured section</li><li><span data-ic="check"></span>Gold Featured badge on your card</li><li><span data-ic="check"></span>First in search and category results</li><li><span data-ic="check"></span>Top of your own category too</li><li><span data-ic="check"></span>Activated after payment check, within 24 hours</li></ul>
+      <a class="btn gold block" id="featCta" href="checkout.html?plan=featured7">Go Featured</a></div>
     <div class="price reveal"><h3><span data-ic="bolt"></span> Pinned — 30 Days</h3><div class="amt" id="priceP">Rs 500</div><div class="sub">a full month at the top</div>
       <ul><li><span data-ic="check"></span>Everything in Featured</li><li><span data-ic="check"></span>30 days instead of 7</li><li><span data-ic="check"></span>Stays on top through the whole month</li><li><span data-ic="check"></span>Priority support on WhatsApp</li></ul>
       <a class="btn ghost block" href="checkout.html?plan=pinned30">Pin My Link</a></div>
   </div>
+</section>
+
+<section class="wrap" id="promofaq">
+  <div class="kicker">For promoters</div>
+  <div class="shead"><div><h2>Promotion, <em>explained</em></h2></div></div>
+  <div id="promoFaqList"></div>
+  <div class="refundbox" id="refundBox" style="display:none"><b>Refund policy</b><p id="refundText"></p></div>
 </section>
 
 <section class="wrap sigma-channels" id="sigmaChannels">
@@ -186,6 +243,42 @@
     <a class="btn gold" href="checkout.html" style="font-size:15.5px;padding:14px 30px">Paid Promotion</a>
   </div>
 </div></div>
+
+<button id="floatPromote" type="button" aria-label="Promote your link"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg><span>Promote</span></button>
+<a id="floatWa" href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" style="display:none"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.64-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35M12.04 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88a9.82 9.82 0 0 1 9.88 9.89c0 5.45-4.44 9.88-9.89 9.88M20.5 3.49A11.8 11.8 0 0 0 12.05 0C5.54 0 .24 5.3.24 11.82c0 2.08.54 4.12 1.57 5.92L.14 24l6.4-1.68a11.8 11.8 0 0 0 5.5 1.4h.01c6.51 0 11.81-5.3 11.81-11.82 0-3.16-1.23-6.13-3.36-8.41"/></svg></a>
+
+<div id="shareMenu" class="sharemenu" style="display:none"></div>
+
+<div id="linkModal" class="modalwrap" style="display:none">
+  <div class="modalcard">
+    <button class="modalx" type="button" onclick="closeModal('linkModal')" aria-label="Close">✕</button>
+    <div id="linkModalBody"></div>
+  </div>
+</div>
+
+<div id="qrModal" class="modalwrap" style="display:none">
+  <div class="modalcard" style="max-width:400px;text-align:center">
+    <button class="modalx" type="button" onclick="closeModal('qrModal')" aria-label="Close">✕</button>
+    <h3 id="qrTitle" style="font-size:18px;margin-bottom:4px">Scan to join</h3>
+    <p id="qrCat" style="color:var(--mut);font-size:13px;margin-bottom:14px"></p>
+    <div class="qrbox"><canvas id="qrCanvas" width="264" height="264"></canvas></div>
+    <p id="qrUrl" style="font-size:12px;color:var(--mut);word-break:break-all;margin:12px 0"></p>
+    <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap">
+      <button class="btn" type="button" id="qrDownload">Download QR</button>
+      <button class="btn ghost" type="button" id="qrPrint">Print Poster</button>
+    </div>
+  </div>
+</div>
+
+<div id="printPoster" aria-hidden="true">
+  <div class="pp-head">SIGMA LINKHUB</div>
+  <div class="pp-sub">Free Directory for WhatsApp Groups &amp; Channels</div>
+  <img id="ppQr" alt="QR code">
+  <div class="pp-title" id="ppTitle"></div>
+  <div class="pp-cat" id="ppCat"></div>
+  <div class="pp-scan">Scan the QR code to join</div>
+  <div class="pp-url">links.gbadventure.vip</div>
+</div>
 
 <div id="chrome-foot"></div>
 <div id="cookieBar"></div>
@@ -223,28 +316,33 @@ const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 const ageDays = (l) => l.ts ? Math.floor((Date.now() - l.ts) / 86400000) : 0;
 const initialsOf = (n) => String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'CH';
 function cardHTML(l) {
-  const badge = l.featured ? `<span class="fbadge">${I.star} FEATURED</span>` : '';
-  const rising = (!l.featured && (l.clicks || 0) >= 100) ? `<span class="rbadge">${I.spark} RISING</span>` : '';
+  const feat = isFeat(l);
+  const badge = feat ? `<span class="fbadge">${I.star} FEATURED</span><span class="sponsored">Sponsored</span>` : '';
+  const rising = (!feat && (l.clicks || 0) >= 100) ? `<span class="rbadge">${I.spark} RISING</span>` : '';
   const age = ageDays(l);
-  const ageNote = (!l.featured && age >= 25 && age < 30) ? `<span class="agewarn">${30 - age} days left — share to renew</span>`
-    : (!l.featured && age >= 30) ? `<span class="agewarn">Sliding down — share to renew</span>` : '';
-  const refLink = 'https://links.gbadventure.vip/?ref=' + l.id;
-  const shareText = encodeURIComponent('Join "' + l.title + '" — found it on SIGMA LinkHub, the free directory for WhatsApp groups & channels: ' + refLink);
-  return `<article class="lcard${l.featured ? ' featured' : ''}">${badge}
+  const ageNote = (!feat && age >= 25 && age < 30) ? `<span class="agewarn">${30 - age} days left — share to renew</span>`
+    : (!feat && age >= 30) ? `<span class="agewarn">Sliding down — share to renew</span>` : '';
+  const cd = (feat && l.featuredUntil) ? `<span class="cdchip">${I.clock} <span data-countdown="${l.featuredUntil}">…</span> left</span>` : '';
+  return `<article class="lcard${feat ? ' featured' : ''}">${badge}
     <div class="top">${logoHTML(l, API)}<div style="min-width:0">
       <div class="cat">${brandIcon(l.category)} ${esc(l.category)}</div>
-      <h3>${esc(l.title)}${rising}</h3></div></div>
+      <h3>${esc(l.title)}${l.verified ? ' <span class="vbadge" title="Verified by LinkHub">' + I.shield + '</span>' : ''}${rising}</h3>
+      <div class="badges">${badgesHTML(l)}</div></div></div>
     <p>${esc(l.description)}</p>
-    <div class="meta"><span>${I.users} ${l.clicks} clicks</span><span>${I.clock} ${esc(l.date || '')}</span>${ageNote}</div>
+    <div class="ratingrow">${starRow(l.rating)}<button class="ratebtn" type="button" onclick="openAbout('${l.id}')">Rate &amp; reviews</button></div>
+    <div class="meta"><span>${I.users} ${l.clicks} clicks</span><span>${I.clock} ${esc(l.date || '')}</span>${(l.shares || 0) > 0 ? `<span>${I.arrow} ${l.shares} shares</span>` : ''}${ageNote}${cd}<button class="bmbtn${isSaved(l.id) ? ' on' : ''}" type="button" data-save="${l.id}" onclick="toggleSave('${l.id}')" title="Save this listing on this device">${bmIcon} Save</button></div>
     <div class="row"><a class="join" href="${API}?go=${l.id}" target="_blank" rel="noopener">Join Now ${I.ext}</a>
-    <a class="iconbtn" href="https://wa.me/?text=${shareText}" target="_blank" rel="noopener" title="Share your personal link — every visitor you bring lifts this listing">${I.arrow}</a>
-    <button class="iconbtn" onclick="makePoster('${l.id}')" title="Download a ready-made promotion poster">${I.spark}</button>
+    <button class="iconbtn" type="button" onclick="copyJoinLink('${l.id}', this)" title="Copy the join link">${I.copy}</button>
+    <button class="iconbtn" type="button" onclick="openShare('${l.id}', this)" title="Share this listing">${I.arrow}</button>
+    <button class="iconbtn" type="button" onclick="openQR('${l.id}')" title="Show QR code">${qrIcon}</button>
+    <button class="iconbtn" type="button" onclick="openAbout('${l.id}')" title="About, ratings and reviews">${infoIcon}</button>
     <a class="promo" href="checkout.html?link=${l.id}" title="Promote this link">${I.bolt}</a></div></article>`;
 }
 function sortList(list) {
   const score = (l) => (l.clicks || 0) + (l.refs || 0);
-  const old = (l) => (!l.featured && ageDays(l) > 30) ? 1 : 0;
-  return [...list].sort((a, b) => (b.featured - a.featured) || (old(a) - old(b)) || (score(b) - score(a)));
+  const old = (l) => (!isFeat(l) && ageDays(l) > 30) ? 1 : 0;
+  /* Featured first = featured links also pin to the top of their category. */
+  return [...list].sort((a, b) => ((isFeat(b) ? 1 : 0) - (isFeat(a) ? 1 : 0)) || (old(a) - old(b)) || (score(b) - score(a)));
 }
 function renderCats() {
   document.getElementById('cattiles').innerHTML = TILECATS.map(c => {
@@ -264,17 +362,23 @@ function setCat(c) { activeCat = c; renderCats(); renderGrid(); }
 function renderGrid() {
   const q = document.getElementById('q').value.toLowerCase().trim();
   let list = ALL.filter(l => activeCat === 'All' || l.category === activeCat);
-  if (q) list = list.filter(l => (l.title + ' ' + l.category + ' ' + l.description).toLowerCase().includes(q));
+  if (typeof activePlat !== 'undefined' && activePlat !== 'All') list = list.filter(l => platformOf(l) === activePlat);
+  if (typeof activeLang !== 'undefined' && activeLang !== 'All') list = list.filter(l => (l.language || '') === activeLang);
+  if (typeof activeRegion !== 'undefined' && activeRegion !== 'All') list = list.filter(l => (l.region || '') === activeRegion);
+  if (typeof savedOnly !== 'undefined' && savedOnly) list = list.filter(l => isSaved(l.id));
+  if (q) { list = list.filter(l => matchQuery(l, q)); logSearch(q, list.length); }
   const g = document.getElementById('linkGrid');
   if (!ALL.length) {
     g.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>No listings yet</b><p>The directory just opened. Submit yours and be the first name people see here.</p><a class="btn" href="submit.html">Submit the First Link</a></div>`;
     return;
   }
   g.innerHTML = list.length ? sortList(list).map(cardHTML).join('') :
-    `<div class="empty" style="grid-column:1/-1"><b>Nothing here yet</b><p>No listings match this filter. Yours could be the first in this category.</p><a class="btn" href="submit.html">Submit Your Link</a></div>`;
+    (typeof savedOnly !== 'undefined' && savedOnly
+      ? `<div class="empty" style="grid-column:1/-1"><b>No saved listings yet</b><p>Tap the bookmark on any listing card and it will wait for you here — saved on this device, no account needed.</p></div>`
+      : `<div class="empty" style="grid-column:1/-1"><b>Nothing here yet</b><p>No listings match this filter. Yours could be the first in this category.</p><a class="btn" href="submit.html">Submit Your Link</a></div>`);
 }
 function renderFeatured() {
-  const f = ALL.filter(l => l.featured);
+  const f = ALL.filter(isFeat);
   document.getElementById('featuredGrid').innerHTML = f.length ? f.slice(0, 6).map(cardHTML).join('') :
     `<div class="empty" style="grid-column:1/-1"><b>Featured slots are open</b><p>No one has taken a Featured slot yet. The first listing here gets the top of this page to itself.</p><a class="btn gold" href="checkout.html">Take the Top Spot</a></div>`;
 }
@@ -371,13 +475,16 @@ fetch(API).then(r => r.json()).then(d => {
   document.getElementById('stLinks').textContent = ALL.length;
   document.getElementById('stFeat').textContent = ALL.filter(l => l.featured).length;
   document.getElementById('stClicks').textContent = ALL.reduce((s, l) => s + (l.clicks || 0), 0);
-  if (ALL.length) {
+  const evs = Array.isArray(d.events) ? d.events : [];
+  if (evs.length) {
     document.getElementById('ticker').style.display = 'block';
-    document.getElementById('ttrack').innerHTML = ALL.concat(ALL).map(l => `<span class="tchip">${miniLogoHTML(l, API)} ${esc(l.title)}</span>`).join('');
+    const chips = evs.map(e => `<span class="tchip">${e.kind === 'promo' ? I.star : I.spark} ${esc(e.text)}</span>`).join('');
+    document.getElementById('ttrack').innerHTML = chips + chips;
   }
   if (qParam) document.getElementById('q').value = qParam;
   renderCats(); renderGrid(); renderFeatured(); renderPanel(); renderLucky(); renderPromoters();
   if (d.settings) { renderPromoStrip(d.settings); renderSuggested(d.settings); }
+  renderPlatforms(); renderLangRegion(); renderDiscovery(); renderEndingSoon(); applySiteSettings(d.settings || {}); initDurPills(d.settings || {}); startCountdowns();
   revealInit();
 }).catch(() => {
   document.getElementById('linkGrid').innerHTML = '<div class="empty" style="grid-column:1/-1"><b>Directory is loading slowly</b><p>Please refresh in a moment.</p></div>';
@@ -390,6 +497,489 @@ fetch(API).then(r => r.json()).then(d => {
     <p style="font-size:13.5px;color:var(--mut);line-height:1.55;flex:1">We use cookies to remember your choices and count listing clicks. Read our <a href="privacy.html" style="color:var(--lime2);font-weight:700">Privacy Policy</a>.</p>
     <button class="btn" style="padding:10px 19px" onclick="localStorage.setItem('lh-cookies','1');document.getElementById('cookieBar').innerHTML=''">Accept</button></div>`;
 })();
+</script>
+<script>
+/* qrcode-generator 1.4.4 (MIT, Kazuhiko Arase) — inlined, no CDN. */
+/**
+ * Minified by jsDelivr using Terser v5.37.0.
+ * Original file: /npm/qrcode-generator@1.4.4/qrcode.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+//# sourceMappingURL=/sm/26b4b0d0b1e283d6b3ec9857ac597d7a60c76ac17be1ef4c965f03086de426bb.map
+</script>
+<script>
+/* ================= SIGMA LinkHub v2 additions =================
+   Featured durations, discovery sections, QR, copy/share, ratings/reviews,
+   badges, platform filter, fuzzy search + suggestions + search logging,
+   announcement bar, SEO settings, PWA install, floating buttons,
+   sponsored tags + countdowns, ending-soon, share counts, status cards,
+   print poster, real activity ticker (rendered in the main loader). */
+const qrIcon = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>';
+const infoIcon = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>';
+const flagIcon = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4c4-2 8 2 12 0v10c-4 2-8-2-12 0"/></svg>';
+const HOT_WEEK_CLICKS = 10;      /* Hot badge threshold: weekClicks >= 10 */
+const TRENDING_WEEK_POINTS = 25; /* Trending badge: weekClicks + weekRefs >= 25 */
+const DEFAULT_REFUND = 'Promotion starts after your payment is approved by our team. If a paid promotion is not delivered, you may request a refund from the admin on WhatsApp and it will be returned to the same account you paid from.';
+let activePlat = 'All';
+let LH_SET = {};
+
+const isFeat = (l) => !!(l.featuredUntil && l.featuredUntil > Date.now());
+function platformOf(l) {
+  if (l.platform) return l.platform;
+  const u = String(l.url || '').toLowerCase();
+  if (u.includes('whatsapp.com')) return 'WhatsApp';
+  if (u.includes('t.me') || u.includes('telegram')) return 'Telegram';
+  if (u.includes('youtube.com') || u.includes('youtu.be')) return 'YouTube';
+  if (u.includes('tiktok.com')) return 'TikTok';
+  if (u.includes('instagram.com')) return 'Instagram';
+  if (u.includes('facebook.com') || u.includes('fb.me')) return 'Facebook';
+  return 'Other';
+}
+function badgesHTML(l) {
+  const out = [];
+  if (isFeat(l)) out.push('<span class="tagb boosted">BOOSTED</span>');
+  if (l.ts && Date.now() - l.ts < 7 * 86400000) out.push('<span class="tagb newb">NEW</span>');
+  if ((l.weekClicks || 0) >= HOT_WEEK_CLICKS) out.push('<span class="tagb hotb">HOT</span>');
+  if (((l.weekClicks || 0) + (l.weekRefs || 0)) >= TRENDING_WEEK_POINTS) out.push('<span class="tagb trendb">TRENDING</span>');
+  return out.join('');
+}
+function starRow(rating) {
+  const r = rating || { avg: 0, count: 0 };
+  if (!r.count) return '<span class="stars dim">☆☆☆☆☆</span><span class="rcount">No ratings yet</span>';
+  const full = Math.round(r.avg);
+  return '<span class="stars">' + '★'.repeat(full) + '☆'.repeat(5 - full) + '</span><span class="rcount">' + r.avg + ' (' + r.count + ')</span>';
+}
+
+/* ---------- platform filter ---------- */
+function renderPlatforms() {
+  const plats = ['WhatsApp', 'Telegram', 'YouTube', 'TikTok', 'Instagram', 'Facebook', 'Website', 'Other'];
+  const present = plats.filter(p => ALL.some(l => platformOf(l) === p));
+  document.getElementById('platformBtns').innerHTML =
+    `<button class="fbtn${activePlat === 'All' ? ' on' : ''}" onclick="setPlat('All')">All</button>` +
+    present.map(p => `<button class="fbtn${activePlat === p ? ' on' : ''}" onclick="setPlat('${p}')">${p}</button>`).join('');
+}
+function setPlat(p) { activePlat = p; renderPlatforms(); renderGrid(); }
+
+/* ---------- language / region filters + saved (bookmarks) ---------- */
+const bmIcon = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+let activeLang = 'All', activeRegion = 'All', savedOnly = false;
+function savedIds() { try { return JSON.parse(localStorage.getItem('lh-saved') || '[]'); } catch (e) { return []; } }
+function isSaved(id) { return savedIds().includes(id); }
+function toggleSave(id) {
+  let ids = savedIds();
+  ids = ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id];
+  localStorage.setItem('lh-saved', JSON.stringify(ids));
+  document.querySelectorAll('[data-save="' + id + '"]').forEach(b => b.classList.toggle('on', ids.includes(id)));
+  if (savedOnly) renderGrid();
+}
+function toggleSavedView() {
+  savedOnly = !savedOnly;
+  document.getElementById('savedBtn').classList.toggle('on', savedOnly);
+  renderGrid();
+}
+function renderLangRegion() {
+  const mk = (vals, active, fn) => `<button class="fbtn${active === 'All' ? ' on' : ''}" onclick="${fn}('All')">All</button>` + vals.map(v => `<button class="fbtn${active === v ? ' on' : ''}" onclick="${fn}('${v}')">${v}</button>`).join('');
+  const langs = [...new Set(ALL.map(l => l.language).filter(Boolean))];
+  const regions = [...new Set(ALL.map(l => l.region).filter(Boolean))];
+  const lr = document.getElementById('langRow'), rr = document.getElementById('regionRow');
+  if (lr) { lr.style.display = langs.length ? '' : 'none'; document.getElementById('langBtns').innerHTML = mk(langs, activeLang, 'setLang'); }
+  if (rr) { rr.style.display = ''; document.getElementById('regionBtns').innerHTML = mk(regions, activeRegion, 'setRegion'); }
+}
+function setLang(v) { activeLang = v; renderLangRegion(); renderGrid(); }
+function setRegion(v) { activeRegion = v; renderLangRegion(); renderGrid(); }
+
+/* ---------- ranks + extra facts (detail popup) ---------- */
+function rankHTML(l) {
+  const byClicks = (a, b) => (b.clicks || 0) - (a.clicks || 0);
+  const overall = [...ALL].sort(byClicks).findIndex(x => x.id === l.id) + 1;
+  const cat = ALL.filter(x => x.category === l.category).sort(byClicks).findIndex(x => x.id === l.id) + 1;
+  return `<div class="rankline">#${cat} in ${esc(l.category)} · #${overall} overall</div>`;
+}
+function factsHTML(l) {
+  const rows = [];
+  if (l.language) rows.push(['Language', l.language]);
+  if (l.region) rows.push(['Region', l.region]);
+  if (l.channelType) rows.push(['Type', l.channelType + (l.channelType === 'Paid' && l.joinFee ? ' — ' + l.joinFee : '')]);
+  if (l.postFreq) rows.push(['Posts', l.postFreq]);
+  if (!rows.length) return '';
+  return `<div class="facts">${rows.map(r => `<div class="fact"><span>${r[0]}</span><b>${esc(r[1])}</b></div>`).join('')}</div>`;
+}
+
+/* ---------- fuzzy search + suggestions + search logging ---------- */
+function editDist(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 99;
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  }
+  return dp[a.length][b.length];
+}
+function matchQuery(l, q) {
+  const hay = (l.title + ' ' + l.category + ' ' + l.description).toLowerCase();
+  if (hay.includes(q)) return true;
+  const hayWords = hay.split(/[^a-z0-9]+/).filter(w => w.length >= 3);
+  return q.split(/\s+/).filter(Boolean).every(w => {
+    if (hay.includes(w)) return true;
+    if (w.length < 4) return false;
+    return hayWords.some(hw => editDist(w, hw) <= 2);
+  });
+}
+const loggedQueries = new Set();
+let searchLogTimer = null;
+function logSearch(q, results) {
+  if (!q || q.length < 3 || loggedQueries.has(q)) return;
+  clearTimeout(searchLogTimer);
+  searchLogTimer = setTimeout(() => {
+    loggedQueries.add(q);
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'searchLog', q, results }), keepalive: true }).catch(() => {});
+  }, 900);
+}
+(function () {
+  const q = document.getElementById('q'), box = document.getElementById('suggest');
+  if (!q || !box) return;
+  const hide = () => { box.style.display = 'none'; };
+  q.addEventListener('input', () => {
+    const v = q.value.toLowerCase().trim();
+    if (v.length < 2 || !ALL.length) { hide(); return; }
+    const titles = ALL.filter(l => l.title.toLowerCase().includes(v)).slice(0, 5);
+    const cats = [...new Set(ALL.map(l => l.category))].filter(c => c.toLowerCase().includes(v)).slice(0, 3);
+    if (!titles.length && !cats.length) { hide(); return; }
+    box.innerHTML =
+      cats.map(c => `<button type="button" class="sgitem" data-sg="${esc(c)}"><span class="sgk">Category</span>${esc(c)}</button>`).join('') +
+      titles.map(l => `<button type="button" class="sgitem" data-sg="${esc(l.title)}">${miniLogoHTML(l, API)}<span>${esc(l.title)}</span></button>`).join('');
+    box.style.display = 'block';
+    box.querySelectorAll('[data-sg]').forEach(b => b.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      q.value = b.dataset.sg;
+      hide(); renderGrid();
+      const d = document.getElementById('directory'); if (d) smoothScrollTo(d);
+    }));
+  });
+  q.addEventListener('blur', () => setTimeout(hide, 150));
+  q.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+})();
+
+/* ---------- copy + share ---------- */
+const refLinkOf = (l) => 'https://links.gbadventure.vip/?ref=' + l.id;
+function copyText(t, btn) {
+  const done = () => {
+    if (!btn) return;
+    const old = btn.innerHTML;
+    btn.innerHTML = I.check; btn.classList.add('copied');
+    setTimeout(() => { btn.innerHTML = old; btn.classList.remove('copied'); }, 1600);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(done);
+  else {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove(); done();
+  }
+}
+function copyJoinLink(id, btn) {
+  const l = ALL.find(v => v.id === id); if (!l) return;
+  copyText(refLinkOf(l), btn);
+}
+function countShare(id) {
+  const l = ALL.find(v => v.id === id);
+  if (l) l.shares = (l.shares || 0) + 1;
+  fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'share', id }), keepalive: true }).catch(() => {});
+}
+let shareFor = null;
+function openShare(id, btn) {
+  const menu = document.getElementById('shareMenu');
+  if (shareFor === id && menu.style.display !== 'none') { menu.style.display = 'none'; shareFor = null; return; }
+  const l = ALL.find(v => v.id === id); if (!l) return;
+  shareFor = id;
+  const text = encodeURIComponent('Join "' + l.title + '" — found it on SIGMA LinkHub, the free directory for WhatsApp groups & channels: ' + refLinkOf(l));
+  const url = encodeURIComponent(refLinkOf(l));
+  menu.innerHTML =
+    `<a href="https://wa.me/?text=${text}" target="_blank" rel="noopener" onclick="countShare('${id}')">WhatsApp</a>` +
+    `<a href="https://www.facebook.com/sharer/sharer.php?u=${url}" target="_blank" rel="noopener" onclick="countShare('${id}')">Facebook</a>` +
+    `<button type="button" onclick="copyJoinLink('${id}', this); countShare('${id}')">Copy link</button>` +
+    `<button type="button" onclick="makePoster('${id}'); countShare('${id}')">Download poster</button>` +
+    `<button type="button" onclick="makeStatusCard('${id}'); countShare('${id}')">WhatsApp Status card</button>` +
+    `<button type="button" class="danger" onclick="openAbout('${id}', true)">${flagIcon} Report link</button>`;
+  const r = btn.getBoundingClientRect();
+  menu.style.display = 'block';
+  menu.style.top = Math.min(window.innerHeight - 290, r.bottom + 8) + 'px';
+  menu.style.left = Math.max(8, Math.min(window.innerWidth - 238, r.left - 160)) + 'px';
+}
+document.addEventListener('click', (e) => {
+  const menu = document.getElementById('shareMenu');
+  if (menu && menu.style.display !== 'none' && !menu.contains(e.target) && !e.target.closest('[onclick^="openShare"]')) { menu.style.display = 'none'; shareFor = null; }
+});
+window.addEventListener('scroll', () => { const m = document.getElementById('shareMenu'); if (m) m.style.display = 'none'; shareFor = null; }, { passive: true });
+
+/* ---------- WhatsApp Status share card (1080x1920) ---------- */
+function makeStatusCard(id) {
+  const l = ALL.find(v => v.id === id); if (!l) return;
+  countShare(id);
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, '#07130a'); g.addColorStop(1, '#0d2413');
+  x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+  x.strokeStyle = 'rgba(0,230,118,.5)'; x.lineWidth = 6; x.strokeRect(28, 28, 1024, 1864);
+  x.textAlign = 'center';
+  x.fillStyle = '#00e676'; x.font = '800 54px Inter, sans-serif'; x.fillText('SIGMA LINKHUB', 540, 150);
+  x.fillStyle = '#9ae6b4'; x.font = '600 32px Inter, sans-serif'; x.fillText('Free Directory for Groups & Channels', 540, 212);
+  const finish = () => {
+    x.fillStyle = '#ffffff'; x.font = '800 68px Inter, sans-serif'; wrapText(x, l.title, 540, 1010, 900, 82, 3);
+    x.fillStyle = '#00e676'; x.font = '700 38px Inter, sans-serif'; x.fillText((l.category || '').toUpperCase(), 540, 1290);
+    const r = l.rating || { avg: 0, count: 0 };
+    if (r.count) { x.fillStyle = '#fbbf24'; x.font = '700 44px Inter, sans-serif'; x.fillText('★'.repeat(Math.round(r.avg)) + '  ' + r.avg + ' (' + r.count + ' ratings)', 540, 1370); }
+    x.fillStyle = '#ffffff'; x.font = '800 64px Inter, sans-serif'; x.fillText('JOIN NOW', 540, 1560);
+    x.fillStyle = '#9ae6b4'; x.font = '600 34px Inter, sans-serif'; wrapText(x, 'Find it on links.gbadventure.vip', 540, 1645, 900, 44, 2);
+    c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'linkhub-status-card.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+  };
+  const fallback = () => { x.fillStyle = 'rgba(0,230,118,.18)'; roundRectPath(x, 340, 330, 400, 400, 56); x.fill(); x.fillStyle = '#00e676'; x.font = '800 140px Inter, sans-serif'; x.fillText(initialsOf(l.title), 540, 600); finish(); };
+  const src = l.logo && l.logo.startsWith('logo:') ? (API + '?logo=' + l.id) : (l.logo || '');
+  if (src) { const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => { try { x.save(); roundRectPath(x, 340, 330, 400, 400, 56); x.clip(); x.drawImage(img, 340, 330, 400, 400); x.restore(); } catch (e) {} finish(); }; img.onerror = fallback; img.src = src; }
+  else fallback();
+}
+
+/* ---------- QR code ---------- */
+let qrCurrent = null;
+function drawQR(canvas, text) {
+  const qr = qrcode(0, 'M');
+  qr.addData(text);
+  qr.make();
+  const n = qr.getModuleCount();
+  const quiet = 2, scale = Math.floor(264 / (n + quiet * 2));
+  const size = (n + quiet * 2) * scale;
+  canvas.width = size; canvas.height = size;
+  const x = canvas.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, size, size);
+  x.fillStyle = '#0a1402';
+  for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) {
+    if (qr.isDark(r, col)) x.fillRect((col + quiet) * scale, (r + quiet) * scale, scale, scale);
+  }
+}
+function openQR(id) {
+  const l = ALL.find(v => v.id === id); if (!l) return;
+  qrCurrent = l;
+  document.getElementById('qrTitle').textContent = l.title;
+  document.getElementById('qrCat').textContent = l.category + ' — scan to open the join link';
+  document.getElementById('qrUrl').textContent = l.url;
+  drawQR(document.getElementById('qrCanvas'), l.url);
+  document.getElementById('qrModal').style.display = 'flex';
+}
+document.getElementById('qrDownload').addEventListener('click', () => {
+  const cv = document.getElementById('qrCanvas');
+  const a = document.createElement('a');
+  a.href = cv.toDataURL('image/png'); a.download = 'linkhub-qr.png'; a.click();
+});
+document.getElementById('qrPrint').addEventListener('click', () => {
+  if (!qrCurrent) return;
+  document.getElementById('ppQr').src = document.getElementById('qrCanvas').toDataURL('image/png');
+  document.getElementById('ppTitle').textContent = qrCurrent.title;
+  document.getElementById('ppCat').textContent = qrCurrent.category;
+  window.print();
+});
+
+/* ---------- About / ratings / reviews / report modal ---------- */
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+document.querySelectorAll('.modalwrap').forEach(m => m.addEventListener('click', (e) => { if (e.target === m) m.style.display = 'none'; }));
+function openAbout(id, focusReport) {
+  const l = ALL.find(v => v.id === id); if (!l) return;
+  const menu = document.getElementById('shareMenu'); if (menu) menu.style.display = 'none';
+  const myRate = parseInt(localStorage.getItem('lh-rated-' + id) || '0', 10);
+  const reviews = (l.reviews || []).slice().reverse();
+  document.getElementById('linkModalBody').innerHTML = `
+    <div class="top" style="display:flex;gap:13px;align-items:center;margin-bottom:11px">${logoHTML(l, API)}<div style="min-width:0">
+      <div class="cat" style="font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--lime2);text-transform:uppercase">${brandIcon(l.category)} ${esc(l.category)}</div>
+      <h3 style="font-size:19px;line-height:1.3">${esc(l.title)}${l.verified ? ' <span class="vbadge" title="Verified by LinkHub">' + I.shield + '</span>' : ''}</h3>
+      <div class="badges">${badgesHTML(l)}</div></div></div>
+    <p style="color:var(--mut);font-size:14.5px;line-height:1.65">${esc(l.description)}</p>
+    <div class="meta" style="display:flex;gap:15px;font-size:12.5px;color:var(--mut);margin:13px 0;font-weight:600"><span>${I.users} ${l.clicks} clicks</span><span>${I.arrow} ${l.shares || 0} shares</span><span>${I.clock} ${esc(l.date || '')}</span></div>
+    ${rankHTML(l)}${factsHTML(l)}
+    <div class="ratingrow" style="margin-bottom:4px">${starRow(l.rating)}</div>
+    <div class="ratepick" role="group" aria-label="Rate this link">
+      <span>${myRate ? 'Your rating:' : 'Tap to rate:'}</span>
+      ${[1, 2, 3, 4, 5].map(n => `<button type="button" class="starbtn${n <= myRate ? ' on' : ''}" onclick="rateLink('${id}', ${n})" aria-label="${n} star${n > 1 ? 's' : ''}">★</button>`).join('')}
+    </div>
+    <p class="hint" id="rateMsg" style="display:none"></p>
+    <a class="join" style="display:flex;margin:14px 0" href="${API}?go=${l.id}" target="_blank" rel="noopener">Join Now ${I.ext}</a>
+    <h4 style="margin:18px 0 8px;font-size:15px">Reviews</h4>
+    <div id="reviewList">${reviews.length ? reviews.map(r => `<div class="review"><b>${esc(r.name)}</b> <small>${esc(r.date || '')}</small><p>${esc(r.text)}</p></div>`).join('') : '<p style="color:var(--mut);font-size:13.5px">No reviews yet — be the first.</p>'}</div>
+    <form id="reviewForm" style="margin-top:12px">
+      <label>Your name</label><input type="text" id="rvName" maxlength="40" placeholder="Your name">
+      <label>Your review</label><textarea id="rvText" maxlength="300" placeholder="What is this group or channel like?"></textarea>
+      <div class="err" id="rvErr"></div>
+      <button class="btn block" type="submit" style="margin-top:12px">Post Review</button>
+    </form>
+    <div class="reportbox" id="reportBox">
+      <b>Something wrong with this link?</b>
+      <p class="hint">Tell us — reports are checked by a person. A listing is never hidden on reports alone.</p>
+      <input type="text" id="rpReason" maxlength="200" placeholder="Reason (optional) — e.g. link is dead, wrong category, spam">
+      <button class="abtn danger" type="button" id="rpBtn" onclick="reportLink('${id}')">Report this link</button>
+      <p class="hint" id="rpMsg" style="display:none"></p>
+    </div>`;
+  document.getElementById('linkModal').style.display = 'flex';
+  document.getElementById('reviewForm').addEventListener('submit', (e) => submitReview(e, id));
+  if (focusReport) setTimeout(() => { const rb = document.getElementById('reportBox'); if (rb) rb.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80);
+}
+async function rateLink(id, stars) {
+  if (localStorage.getItem('lh-rated-' + id)) { const m = document.getElementById('rateMsg'); if (m) { m.textContent = 'You already rated this listing from this browser.'; m.style.display = 'block'; } return; }
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'rate', id, stars }) });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'Failed');
+    localStorage.setItem('lh-rated-' + id, String(stars));
+    const l = ALL.find(v => v.id === id);
+    if (l && d.rating) l.rating = d.rating;
+    openAbout(id);
+    const m = document.getElementById('rateMsg'); if (m) { m.textContent = 'Thanks — your rating was counted.'; m.style.display = 'block'; }
+  } catch (e) {
+    const m = document.getElementById('rateMsg'); if (m) { m.textContent = 'Could not save your rating right now — please try again later.'; m.style.display = 'block'; }
+  }
+}
+async function submitReview(e, id) {
+  e.preventDefault();
+  const err = document.getElementById('rvErr');
+  const name = document.getElementById('rvName').value.trim();
+  const text = document.getElementById('rvText').value.trim();
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'review', id, name, text }) });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'Failed');
+    const l = ALL.find(v => v.id === id);
+    if (l) { l.reviews = l.reviews || []; l.reviews.push({ id: 'local', name, text, date: 'Just now' }); }
+    openAbout(id);
+  } catch (ex) { err.textContent = ex.message; err.style.display = 'block'; }
+}
+async function reportLink(id) {
+  const reason = document.getElementById('rpReason').value.trim();
+  const msg = document.getElementById('rpMsg');
+  const btn = document.getElementById('rpBtn');
+  btn.disabled = true;
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'report', id, reason }) });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'Failed');
+    msg.textContent = 'Report received — our team will check this listing. Thank you.';
+    msg.style.display = 'block';
+  } catch (e) {
+    msg.textContent = 'Could not send the report right now — please try again later.';
+    msg.style.display = 'block';
+    btn.disabled = false;
+  }
+}
+
+/* ---------- discovery sections ---------- */
+function fillSection(secId, gridId, list) {
+  const sec = document.getElementById(secId);
+  if (!sec) return;
+  if (!list.length) { sec.style.display = 'none'; return; }
+  document.getElementById(gridId).innerHTML = list.map(cardHTML).join('');
+  sec.style.display = 'block';
+}
+function renderDiscovery() {
+  const trending = [...ALL].filter(l => ((l.weekClicks || 0) + (l.weekRefs || 0)) > 0)
+    .sort((a, b) => ((b.weekClicks || 0) + (b.weekRefs || 0)) - ((a.weekClicks || 0) + (a.weekRefs || 0))).slice(0, 3);
+  fillSection('trending', 'trendingGrid', trending);
+  const fresh = ALL.filter(l => l.ts && Date.now() - l.ts < 7 * 86400000).sort((a, b) => b.ts - a.ts).slice(0, 3);
+  fillSection('newweek', 'newGrid', fresh);
+  const most = [...ALL].sort((a, b) => (b.clicks || 0) - (a.clicks || 0)).slice(0, 3);
+  fillSection('mostclicked', 'mostGrid', ALL.length ? most : []);
+}
+function renderEndingSoon() {
+  const now = Date.now();
+  const list = ALL.filter(l => isFeat(l) && l.featuredUntil - now <= 24 * 3600000).sort((a, b) => a.featuredUntil - b.featuredUntil).slice(0, 3);
+  fillSection('endingsoon', 'endingGrid', list);
+}
+
+/* ---------- featured countdowns ---------- */
+function fmtLeft(ms) {
+  if (ms <= 0) return 'Ended';
+  const m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+  if (d > 0) return d + 'd ' + h + 'h';
+  if (h > 0) return h + 'h ' + mm + 'm';
+  return mm + 'm';
+}
+function startCountdowns() {
+  const tick = () => document.querySelectorAll('[data-countdown]').forEach(el => { el.textContent = fmtLeft(Number(el.dataset.countdown) - Date.now()); });
+  tick();
+  setInterval(tick, 30000);
+}
+
+/* ---------- settings-driven extras ---------- */
+const PROMO_FAQS = [
+  ['How does Featured promotion work?', 'Pick a plan (1, 7 or 30 days), send the payment to the account shown at checkout and upload the screenshot. Our team verifies it and your listing moves to the Featured section at the top of the homepage — and to the top of its own category — for the full period you paid for.'],
+  ['How do I pay?', 'At checkout you will see every payment method we accept (for example SadaPay, JazzCash, Easypaisa or bank transfer) with the account title and number. Pay the exact amount for your plan, then upload the success screenshot with your order.'],
+  ['When does my promotion start?', 'Promotion starts after your payment is approved by our team, within 24 hours of your order. The countdown on your card shows exactly how much time is left.'],
+  ['Can I promote a link that is not listed yet?', 'Yes — at checkout you can add a brand-new link together with your order. It is reviewed and goes live together with your promotion.'],
+];
+function applySiteSettings(s) {
+  LH_SET = s || {};
+  if (s.announceOn && s.announceText) {
+    const bar = document.getElementById('announceBar');
+    bar.innerHTML = '<div class="abin">' + esc(s.announceText) + '</div>';
+    bar.style.display = 'block';
+  }
+  if (s.siteTitle) document.title = s.siteTitle;
+  if (s.siteDescription) {
+    const md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute('content', s.siteDescription);
+  }
+  const rb = document.getElementById('refundBox');
+  document.getElementById('refundText').textContent = s.refundPolicy || DEFAULT_REFUND;
+  rb.style.display = 'block';
+  const wa = document.getElementById('floatWa');
+  const waUrl = s.supportUrl || (s.whatsapp ? 'https://wa.me/' + s.whatsapp : '');
+  if (waUrl) { wa.href = waUrl; wa.style.display = 'flex'; }
+  document.getElementById('promoFaqList').innerHTML = PROMO_FAQS.map(f => `
+  <details style="background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:20px 22px;margin-bottom:13px">
+    <summary style="cursor:pointer;font-weight:700;font-size:15px">${f[0]}</summary>
+    <p style="color:var(--mut);font-size:14px;line-height:1.65;margin-top:9px">${f[1]}</p>
+  </details>`).join('');
+}
+
+/* ---------- featured duration pills ---------- */
+function initDurPills(s) {
+  const prices = { 1: (s.priceFeatured1d != null ? s.priceFeatured1d : 100), 7: (s.priceFeatured != null ? s.priceFeatured : 200), 30: (s.pricePinned != null ? s.pricePinned : 500) };
+  const plans = { 1: 'featured1', 7: 'featured7', 30: 'pinned30' };
+  const subs = { 1: '1 day at the very top', 7: '7 days at the very top', 30: 'a full month at the top' };
+  document.querySelectorAll('.dpill').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.dpill').forEach(x => x.classList.toggle('on', x === b));
+    const d = b.dataset.fdays;
+    document.getElementById('priceF').textContent = 'Rs ' + Number(prices[d]).toLocaleString();
+    document.getElementById('featSub').textContent = subs[d];
+    document.getElementById('featCta').href = 'checkout.html?plan=' + plans[d];
+  }));
+}
+
+/* ---------- floating promote button + PWA install ---------- */
+(function () {
+  const fp = document.getElementById('floatPromote');
+  if (fp) {
+    fp.addEventListener('click', () => { const p = document.getElementById('pricing'); if (p) smoothScrollTo(p); });
+    const pricing = document.getElementById('pricing');
+    if (pricing && 'IntersectionObserver' in window) {
+      new IntersectionObserver((es) => es.forEach(e => fp.classList.toggle('hide', e.isIntersecting)), { threshold: 0.12 }).observe(pricing);
+    }
+  }
+  let deferred = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferred = e;
+    const b = document.getElementById('installBtn');
+    if (b) b.style.display = 'inline-flex';
+  });
+  const ib = document.getElementById('installBtn');
+  if (ib) ib.addEventListener('click', async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    await deferred.userChoice;
+    deferred = null;
+    ib.style.display = 'none';
+  });
+})();
+
 </script>
 <script>
 const SIGMA_CHANNELS = [

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <link rel="stylesheet" href="chatbot.css?v=1">
 </head>
 <body>
@@ -27,8 +27,9 @@
 
     <label>1 — Choose your plan</label>
     <div class="plans">
-      <div class="plan" id="planF" onclick="setPlan('featured7')"><b>Featured</b><div class="p" id="amtF">Rs 200</div><small>7 days at the top + gold badge</small></div>
-      <div class="plan" id="planP" onclick="setPlan('pinned30')"><b>Pinned</b><div class="p" id="amtP">Rs 500</div><small>30 days at the top + gold badge</small></div>
+      <div class="plan" id="plan1" onclick="setPlan('featured1')"><b>Featured — 1 Day</b><div class="p" id="amt1">Rs 100</div><small>24 hours at the top + gold badge</small></div>
+      <div class="plan" id="planF" onclick="setPlan('featured7')"><b>Featured — 7 Days</b><div class="p" id="amtF">Rs 200</div><small>7 days at the top + gold badge</small></div>
+      <div class="plan" id="planP" onclick="setPlan('pinned30')"><b>Pinned — 30 Days</b><div class="p" id="amtP">Rs 500</div><small>30 days at the top + gold badge</small></div>
     </div>
 
     <div id="linkPickWrap">
@@ -54,6 +55,7 @@
 
     <div class="paybox">
       <h3><span data-ic="wallet"></span> 3 — Send payment here</h3>
+      <div id="methodBtns" class="durpills" style="margin:0 0 12px"></div>
       <div class="payrow"><span>Method</span><b id="payMethod">SadaPay</b></div>
       <div class="payrow"><span>Account title</span><b id="payName">—</b></div>
       <div class="payrow"><span>Number</span><span><b id="payNumber">—</b> <button type="button" class="copybtn" onclick="copyNum()">Copy</button></span></div>
@@ -67,7 +69,7 @@
       <input type="tel" id="whatsapp" placeholder="03XX XXXXXXX">
       <label>Payment screenshot *</label>
       <input type="file" id="shot" accept="image/*">
-      <p class="hint">Upload the SadaPay success screenshot. Activation happens after we match it with your payment.</p>
+      <p class="hint">Upload the payment success screenshot. Activation happens after we match it with your payment.</p>
       <div class="err" id="err"></div>
       <button class="btn gold block" type="submit" id="go" style="margin-top:20px">Place Order</button>
     </form>
@@ -89,20 +91,44 @@ mountChrome('pricing');
 document.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = I[el.dataset.ic] || ''; el.style.display = 'inline-flex'; });
 
 const qs = new URLSearchParams(location.search);
-let plan = qs.get('plan') === 'pinned30' ? 'pinned30' : 'featured7';
+let plan = ['featured1', 'featured7', 'pinned30'].includes(qs.get('plan')) ? qs.get('plan') : 'featured7';
 let linkId = qs.get('link') || '';
-let settings = { priceFeatured: 200, pricePinned: 500, payMethod: 'SadaPay', payName: '', payNumber: '', whatsapp: '' };
+let settings = { priceFeatured1d: 100, priceFeatured: 200, pricePinned: 500, payMethod: 'SadaPay', payName: '', payNumber: '', whatsapp: '', payJazzName: '', payJazzNumber: '', payEasyName: '', payEasyNumber: '', payBankName: '', payBankTitle: '', payBankNumber: '' };
 let shotData = "";
+let payMethods = [];
+let selMethod = null;
 
-function price() { return plan === 'pinned30' ? settings.pricePinned : settings.priceFeatured; }
+function price() { return plan === 'pinned30' ? settings.pricePinned : (plan === 'featured1' ? settings.priceFeatured1d : settings.priceFeatured); }
 function setPlan(p) {
   plan = p;
+  document.getElementById('plan1').classList.toggle('sel', p === 'featured1');
   document.getElementById('planF').classList.toggle('sel', p === 'featured7');
   document.getElementById('planP').classList.toggle('sel', p === 'pinned30');
   document.getElementById('payAmount').textContent = 'Rs ' + Number(price()).toLocaleString();
 }
+function buildMethods() {
+  payMethods = [{ label: settings.payMethod || 'SadaPay', name: settings.payName, number: settings.payNumber }];
+  if (settings.payJazzNumber) payMethods.push({ label: 'JazzCash', name: settings.payJazzName, number: settings.payJazzNumber });
+  if (settings.payEasyNumber) payMethods.push({ label: 'Easypaisa', name: settings.payEasyName, number: settings.payEasyNumber });
+  if (settings.payBankNumber) payMethods.push({ label: 'Bank Transfer' + (settings.payBankName ? ' — ' + settings.payBankName : ''), name: settings.payBankTitle, number: settings.payBankNumber });
+  selMethod = payMethods[0];
+  const box = document.getElementById('methodBtns');
+  box.innerHTML = payMethods.map((m, i) => `<button type="button" class="dpill${i === 0 ? ' on' : ''}" data-mi="${i}">${m.label}</button>`).join('');
+  box.querySelectorAll('[data-mi]').forEach(b => b.addEventListener('click', () => {
+    selMethod = payMethods[Number(b.dataset.mi)];
+    box.querySelectorAll('.dpill').forEach(x => x.classList.toggle('on', x === b));
+    showMethod();
+  }));
+  showMethod();
+}
+function showMethod() {
+  if (!selMethod) return;
+  document.getElementById('payMethod').textContent = selMethod.label;
+  document.getElementById('payName').textContent = selMethod.name || '—';
+  document.getElementById('payNumber').textContent = selMethod.number || '—';
+}
 function copyNum() {
-  navigator.clipboard && navigator.clipboard.writeText(settings.payNumber);
+  navigator.clipboard && navigator.clipboard.writeText(selMethod ? selMethod.number : settings.payNumber);
 }
 function compress(file, max, q, cb) {
   const img = new Image();
@@ -123,12 +149,11 @@ document.getElementById('shot').addEventListener('change', (e) => {
 
 fetch(API).then(r => r.json()).then(d => {
   if (d.settings) settings = { ...settings, ...d.settings };
+  document.getElementById('amt1').textContent = 'Rs ' + Number(settings.priceFeatured1d).toLocaleString();
   document.getElementById('amtF').textContent = 'Rs ' + Number(settings.priceFeatured).toLocaleString();
   document.getElementById('amtP').textContent = 'Rs ' + Number(settings.pricePinned).toLocaleString();
-  document.getElementById('payMethod').textContent = settings.payMethod;
-  document.getElementById('payName').textContent = settings.payName;
-  document.getElementById('payNumber').textContent = settings.payNumber;
   document.getElementById('waBtn').href = 'https://wa.me/' + settings.whatsapp;
+  buildMethods();
   setPlan(plan);
   if (linkId) {
     const l = (d.links || []).find(x => x.id === linkId);
@@ -137,7 +162,7 @@ fetch(API).then(r => r.json()).then(d => {
       document.getElementById('pickedLink').innerHTML = `<div class="minirow" style="margin-top:6px">${miniLogoHTML(l, API)}<div class="t"><b>${l.title.replace(/</g, '&lt;')}</b><small>${l.category} — this listing will be Featured</small></div></div>`;
     } else { linkId = ''; }
   }
-}).catch(() => setPlan(plan));
+}).catch(() => { buildMethods(); setPlan(plan); });
 
 document.getElementById('f').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -145,6 +170,7 @@ document.getElementById('f').addEventListener('submit', async (e) => {
   const btn = document.getElementById('go'); btn.disabled = true; btn.textContent = 'Placing order — please wait, slow networks can take up to a minute…';
   const body = {
     action: 'order', plan, linkId,
+    payMethod: selMethod ? selMethod.label : settings.payMethod,
     name: document.getElementById('name').value,
     whatsapp: document.getElementById('whatsapp').value,
     screenshot: shotData,

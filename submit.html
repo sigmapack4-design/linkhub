@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <link rel="stylesheet" href="chatbot.css?v=1">
 </head>
 <body>
@@ -39,8 +39,34 @@
         <option>YouTube</option><option>TikTok</option><option>Instagram</option><option>Facebook</option>
         <option>Website</option><option>Other</option>
       </select>
+      <label>Language <small>(optional)</small></label>
+      <select id="language">
+        <option value="">— Any / not sure —</option><option>Urdu</option><option>English</option><option>Balti</option><option>Shina</option><option>Mix</option>
+      </select>
+      <label>Region <small>(optional — who is this mainly for?)</small></label>
+      <select id="region">
+        <option value="">— Anywhere —</option><option>Gilgit</option><option>Skardu</option><option>Hunza</option><option>Ghizer</option><option>All Pakistan</option><option>Other</option>
+      </select>
+      <label>Channel type <small>(optional)</small></label>
+      <select id="channelType">
+        <option value="">— Not set —</option><option>Public</option><option>Private</option><option>Paid</option>
+      </select>
+      <div id="feeWrap" style="display:none">
+        <label>Join fee <small>(shown on your listing, e.g. Rs 500 one-time)</small></label>
+        <input type="text" id="joinFee" maxlength="60" placeholder="e.g. Rs 500 one-time">
+      </div>
+      <label>Posting frequency <small>(optional)</small></label>
+      <select id="postFreq">
+        <option value="">— Not set —</option><option>Daily</option><option>Few times a week</option><option>Weekly</option>
+      </select>
       <label>Short description *</label>
       <textarea id="description" maxlength="220" placeholder="What is this group/channel about? Who should join?"></textarea>
+      <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn ghost" type="button" id="aiBtn" style="padding:10px 20px">Suggest with AI</button>
+        <span class="hint" style="margin:0">Let AI draft the name, description and hashtags from your link — edit freely afterwards.</span>
+      </div>
+      <p class="hint" id="aiMsg" style="display:none;margin-top:10px"></p>
+      <div id="aiTags" style="display:none;margin-top:10px;gap:7px;flex-wrap:wrap"></div>
       <label>Your WhatsApp number <small>(optional — only used if we need to reach you)</small></label>
       <input type="tel" id="contact" placeholder="03XX XXXXXXX">
       <label>Logo <small>(optional)</small></label>
@@ -68,6 +94,18 @@
         </div>
       </div>
     </div>
+  </div>
+  <div style="max-width:560px;margin:22px auto 0">
+    <p class="hint" style="text-align:center;margin-bottom:10px">Live preview — this is how your listing will look in the directory:</p>
+    <article class="lcard" id="pvCard">
+      <div class="top"><div class="fb" id="pvLogo">L</div><div style="min-width:0">
+        <div class="cat" id="pvCat">WhatsApp Group</div>
+        <h3 id="pvTitle">Your link name</h3></div></div>
+      <p id="pvDesc">Your short description will appear here.</p>
+      <div class="facts" id="pvFacts" style="display:none"></div>
+      <div class="meta"><span>0 clicks</span><span>Just now</span></div>
+      <div class="row"><span class="join">Join Now</span></div>
+    </article>
   </div>
 </main>
 
@@ -113,6 +151,11 @@ document.getElementById('f').addEventListener('submit', async (e) => {
     description: document.getElementById('description').value,
     contact: document.getElementById('contact').value,
     logo: logoData,
+    language: document.getElementById('language').value,
+    region: document.getElementById('region').value,
+    channelType: document.getElementById('channelType').value,
+    joinFee: document.getElementById('joinFee').value,
+    postFreq: document.getElementById('postFreq').value,
   };
   try {
     const ctrl = new AbortController();
@@ -158,6 +201,101 @@ document.getElementById('f').addEventListener('submit', async (e) => {
   }
   urlIn.addEventListener('blur', check);
   urlIn.addEventListener('change', check);
+})();
+</script>
+<script>
+/* v2: AI writing help, auto-category detection, live preview card. */
+(function () {
+  const urlIn = document.getElementById('url'), titleIn = document.getElementById('title'),
+    catIn = document.getElementById('category'), descIn = document.getElementById('description');
+  const pvTitle = document.getElementById('pvTitle'), pvCat = document.getElementById('pvCat'),
+    pvDesc = document.getElementById('pvDesc'), pvLogo = document.getElementById('pvLogo');
+  function detectCat(u) {
+    u = String(u || '').toLowerCase();
+    if (u.includes('chat.whatsapp.com')) return 'WhatsApp Group';
+    if (u.includes('whatsapp.com')) return 'WhatsApp Channel';
+    if (u.includes('t.me') || u.includes('telegram')) return 'Telegram';
+    if (u.includes('youtube.com') || u.includes('youtu.be')) return 'YouTube';
+    if (u.includes('tiktok.com')) return 'TikTok';
+    if (u.includes('instagram.com')) return 'Instagram';
+    if (u.includes('facebook.com') || u.includes('fb.me')) return 'Facebook';
+    return null;
+  }
+  const ctIn = document.getElementById('channelType'), feeWrap = document.getElementById('feeWrap');
+  ctIn.addEventListener('change', () => { feeWrap.style.display = ctIn.value === 'Paid' ? '' : 'none'; syncPreview(); });
+  function syncPreview() {
+    const t = titleIn.value.trim();
+    pvTitle.textContent = t || 'Your link name';
+    pvCat.textContent = catIn.value;
+    pvDesc.textContent = descIn.value.trim() || 'Your short description will appear here.';
+    const rows = [];
+    const lg = document.getElementById('language').value, rg = document.getElementById('region').value,
+      ct = ctIn.value, jf = document.getElementById('joinFee').value.trim(), pf = document.getElementById('postFreq').value;
+    if (lg) rows.push(['Language', lg]);
+    if (rg) rows.push(['Region', rg]);
+    if (ct) rows.push(['Type', ct + (ct === 'Paid' && jf ? ' — ' + jf : '')]);
+    if (pf) rows.push(['Posts', pf]);
+    const pvF = document.getElementById('pvFacts');
+    pvF.innerHTML = rows.map(r => '<div class="fact"><span>' + r[0] + '</span><b>' + r[1].replace(/</g, '&lt;') + '</b></div>').join('');
+    pvF.style.display = rows.length ? '' : 'none';
+    if (typeof logoData === 'string' && logoData) {
+      pvLogo.innerHTML = '<img src="' + logoData + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:15px">';
+    } else {
+      pvLogo.textContent = (t || 'L').charAt(0).toUpperCase();
+    }
+  }
+  [titleIn, descIn].forEach(el => el.addEventListener('input', syncPreview));
+  ['language', 'region', 'postFreq'].forEach(id => document.getElementById(id).addEventListener('change', syncPreview));
+  document.getElementById('joinFee').addEventListener('input', syncPreview);
+  catIn.addEventListener('change', syncPreview);
+  document.getElementById('logoFile').addEventListener('change', () => setTimeout(syncPreview, 400));
+  urlIn.addEventListener('blur', () => {
+    const c = detectCat(urlIn.value);
+    if (c) catIn.value = c;
+    setTimeout(syncPreview, 600);
+  });
+  syncPreview();
+
+  const aiBtn = document.getElementById('aiBtn'), aiMsg = document.getElementById('aiMsg'), aiTags = document.getElementById('aiTags');
+  aiBtn.addEventListener('click', async () => {
+    const u = urlIn.value.trim();
+    aiTags.style.display = 'none'; aiTags.innerHTML = '';
+    if (!/^https?:\/\/.{6,}/.test(u)) {
+      aiMsg.textContent = 'Paste your link above first, then tap Suggest with AI.';
+      aiMsg.style.display = 'block';
+      return;
+    }
+    aiBtn.disabled = true; aiBtn.textContent = 'Thinking…';
+    aiMsg.textContent = 'AI is reading your link and drafting a title, description and hashtags…';
+    aiMsg.style.display = 'block';
+    try {
+      const ctrl = new AbortController();
+      const killer = setTimeout(() => ctrl.abort(), 45000);
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'aiSuggest', url: u, title: titleIn.value.trim() }), signal: ctrl.signal });
+      clearTimeout(killer);
+      const d = await r.json();
+      if (!d.ok) throw new Error('ai_unavailable');
+      if (d.title) titleIn.value = d.title;
+      if (d.description) descIn.value = d.description;
+      if (d.category) catIn.value = d.category;
+      if (Array.isArray(d.hashtags) && d.hashtags.length) {
+        aiTags.innerHTML = d.hashtags.map(h => '<button type="button" class="dpill" style="flex:none;padding:7px 13px" data-tag="' + h.replace(/"/g, '') + '">#' + h + '</button>').join('') + '<span class="hint" style="align-self:center;margin:0">Tap a hashtag to add it to your description.</span>';
+        aiTags.style.display = 'flex';
+        aiTags.querySelectorAll('[data-tag]').forEach(b => b.addEventListener('click', () => {
+          const tag = '#' + b.dataset.tag;
+          if (!descIn.value.includes(tag)) descIn.value = (descIn.value.trim() + ' ' + tag).slice(0, 220);
+          syncPreview();
+        }));
+      }
+      aiMsg.textContent = d.ai ? 'Done — AI drafted this from your link. Edit anything you like, then submit.' : 'We found your link’s real name and set the category. AI drafting is unavailable right now, so please write the description yourself.';
+      syncPreview();
+    } catch (e) {
+      aiMsg.textContent = 'AI is unavailable right now — please write the title and description manually. Your link’s category was set automatically.';
+      const c = detectCat(u); if (c) catIn.value = c;
+      syncPreview();
+    }
+    aiBtn.disabled = false; aiBtn.textContent = 'Suggest with AI';
+  });
 })();
 </script>
 <script src="chatbot.js?v=1"></script>

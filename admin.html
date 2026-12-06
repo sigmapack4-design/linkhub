@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
@@ -39,8 +39,9 @@
     </div>
     <div class="tabs">
       <button class="tab on" data-tab="links" onclick="tab('links')">Links</button>
-      <button class="tab" data-tab="orders" onclick="tab('orders')">Paid Orders</button>
+      <button class="tab" data-tab="orders" onclick="tab('orders')">Payments</button>
       <button class="tab" data-tab="traffic" onclick="tab('traffic')">Traffic</button>
+      <button class="tab" data-tab="reviews" onclick="tab('reviews')">Reviews</button>
       <button class="tab" data-tab="settings" onclick="tab('settings')">Settings</button>
     </div>
     <div id="addLinkCard" class="fcard" style="margin-bottom:18px">
@@ -55,8 +56,15 @@
       <div class="err" id="aErr"></div>
       <button class="btn block" style="margin-top:16px" onclick="adminAdd()">Add Link — Go Live</button>
     </div>
+    <div id="healthCard" class="fcard" style="margin-bottom:18px">
+      <b style="font-size:16px">Link health check</b>
+      <p class="hint" style="margin-top:6px">Checks whether every live link still opens. This is a reachability check only — a link that opens can still be expired inside WhatsApp. Links that do not open are hidden from the site automatically (you can restore them below) when "Auto-hide dead links" is ON in Settings.</p>
+      <p class="hint" id="healthResult" style="display:none;margin-top:10px"></p>
+      <button class="btn block" style="margin-top:14px" onclick="runHealthCheck()">Check All Links Now</button>
+    </div>
     <div id="pane-links"></div>
     <div id="pane-orders" style="display:none"></div>
+    <div id="pane-reviews" style="display:none"></div>
     <div id="pane-traffic" style="display:none">
       <div class="stats" style="max-width:none;margin:6px 0 14px">
         <div class="stat"><div class="n" id="tOnline">–</div><div class="l">Online now</div></div>
@@ -73,6 +81,14 @@
         <button class="abtn" style="margin-top:12px" onclick="loadStats()">Refresh traffic</button>
         <p class="hint">Auto-refreshes every 30 seconds while this tab is open.</p>
       </div>
+      <div class="fcard" style="max-width:560px;margin-top:18px"><b>Search analytics</b>
+        <p class="hint" style="margin-top:6px">What visitors type in the homepage search — and what they could NOT find. Add links for the no-result searches to capture that demand.</p>
+        <div style="display:flex;gap:22px;flex-wrap:wrap;margin-top:10px">
+          <div style="flex:1;min-width:200px"><b style="font-size:14px">Top searches</b><div id="saTop" style="margin-top:8px;color:var(--mut);font-size:14px;line-height:1.9">—</div></div>
+          <div style="flex:1;min-width:200px"><b style="font-size:14px">No-result searches</b><div id="saZero" style="margin-top:8px;color:var(--mut);font-size:14px;line-height:1.9">—</div></div>
+        </div>
+        <button class="abtn" style="margin-top:12px" onclick="loadSearchStats()">Refresh search stats</button>
+      </div>
     </div>
     <div id="pane-settings" style="display:none">
       <div class="fcard" style="max-width:560px">
@@ -80,10 +96,31 @@
         <label>Account title</label><input type="text" id="sPayName">
         <label>Account number</label><input type="text" id="sPayNumber">
         <label>Support WhatsApp (country code ke saath, e.g. 923379742452)</label><input type="text" id="sWhatsapp">
+        <label>Featured price — 1 day (Rs)</label><input type="number" id="sPriceF1">
         <label>Featured price — 7 days (Rs)</label><input type="number" id="sPriceF">
         <label>Pinned price — 30 days (Rs)</label><input type="number" id="sPriceP">
         <div class="err" id="setErr"></div>
         <button class="btn block" style="margin-top:18px" onclick="saveSettings()">Save Settings</button>
+      </div>
+      <div class="fcard" style="max-width:560px;margin-top:18px">
+        <b style="font-size:16px">More payment methods, SEO &amp; site</b>
+        <p class="hint" style="margin-top:6px">Extra payment methods appear at checkout only when their number is filled in. Leave a field blank to hide that method.</p>
+        <label>JazzCash account title</label><input type="text" id="sJazzName">
+        <label>JazzCash number</label><input type="text" id="sJazzNumber">
+        <label>Easypaisa account title</label><input type="text" id="sEasyName">
+        <label>Easypaisa number</label><input type="text" id="sEasyNumber">
+        <label>Bank name</label><input type="text" id="sBankName">
+        <label>Bank account title</label><input type="text" id="sBankTitle">
+        <label>Bank account number / IBAN</label><input type="text" id="sBankNumber">
+        <label>Floating WhatsApp button URL <small>(e.g. https://wa.me/923379742452 — blank = use the support number above, both blank = button hidden)</small></label><input type="text" id="sSupportUrl">
+        <label>Site title <small>(SEO — blank keeps the built-in title)</small></label><input type="text" id="sSiteTitle" maxlength="120">
+        <label>Site description <small>(SEO meta description — blank keeps the built-in one)</small></label><input type="text" id="sSiteDesc" maxlength="300">
+        <label>Refund policy <small>(shown under Pricing)</small></label><textarea id="sRefund" maxlength="600" rows="3"></textarea>
+        <label style="display:flex;gap:9px;align-items:center;margin-top:12px"><input type="checkbox" id="sAnnounceOn" style="width:auto"> Announcement bar ON</label>
+        <label>Announcement text <small>(e.g. Eid Offer — 50% Off on Featured)</small></label><input type="text" id="sAnnounceText" maxlength="200">
+        <label style="display:flex;gap:9px;align-items:center;margin-top:12px"><input type="checkbox" id="sAutoHide" style="width:auto"> Auto-hide dead links (hide links the health check cannot open)</label>
+        <div class="err" id="shopErr"></div>
+        <button class="btn block" style="margin-top:18px" onclick="saveShop()">Save These Settings</button>
       </div>
       <div class="fcard" style="max-width:560px;margin-top:18px">
         <b style="font-size:16px">Notify Users</b>
@@ -161,9 +198,11 @@ async function doLogin() {
 function logout() { localStorage.removeItem('lh-pass'); localStorage.removeItem('lh-user'); location.reload(); }
 function tab(t) {
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  ['links', 'orders', 'traffic', 'settings'].forEach(x => document.getElementById('pane-' + x).style.display = x === t ? 'block' : 'none');
+  ['links', 'orders', 'traffic', 'reviews', 'settings'].forEach(x => document.getElementById('pane-' + x).style.display = x === t ? 'block' : 'none');
   document.getElementById('addLinkCard').style.display = t === 'links' ? 'block' : 'none';
-  if (t === 'traffic') loadStats();
+  const hc = document.getElementById('healthCard'); if (hc) hc.style.display = t === 'links' ? 'block' : 'none';
+  if (t === 'traffic') { loadStats(); loadSearchStats(); }
+  if (t === 'reviews') renderReviews();
 }
 async function loadStats() {
   try {
@@ -268,18 +307,23 @@ function render() {
   document.getElementById('cPend').textContent = pend.length;
   document.getElementById('cLive').textContent = live.length;
   document.getElementById('cOrd').textContent = DB.orders.filter(o => o.status === 'pending').length;
-  const linkRow = (l) => `<div class="arow">${logoTag(l)}
+  const linkRow = (l) => { const reps = (DB.reportCounts || {})[l.id] || 0; return `<div class="arow">${logoTag(l)}
     <div class="info"><b>${esc(l.title)}</b> <span class="st ${l.status}">${l.status}</span>
     ${l.featuredUntil > now ? '<span class="st active">Featured till ' + new Date(l.featuredUntil).toLocaleDateString('en-GB') + '</span>' : ''}
-    <small>${esc(l.category)} · ${l.clicks || 0} clicks · ${l.refs || 0} visitors brought · ${((l.weekClicks || 0) + (l.weekRefs || 0))} pts this week · ${esc(l.date || '')}${l.contact ? ' · WA ' + esc(l.contact) : ''}</small>
+    ${l.verified ? '<span class="st verified">Verified</span>' : ''}
+    ${l.health ? (l.health.ok ? '<span class="st approved">Link OK</span>' : '<span class="st dead">Dead — hidden from site</span>') : ''}
+    ${reps > 0 ? '<span class="st ' + (reps >= 5 ? 'flagged' : 'pending') + '">' + reps + ' report' + (reps === 1 ? '' : 's') + (reps >= 5 ? ' — FLAGGED' : '') + '</span>' : ''}
+    <small>${esc(l.category)} · ${l.clicks || 0} clicks · ${l.refs || 0} visitors brought · ${l.shares || 0} shares · ${((l.weekClicks || 0) + (l.weekRefs || 0))} pts this week · ${esc(l.date || '')}${l.language ? ' · ' + esc(l.language) : ''}${l.region ? ' · ' + esc(l.region) : ''}${l.channelType ? ' · ' + esc(l.channelType) : ''}${l.contact ? ' · WA ' + esc(l.contact) : ''}${l.health ? ' · health checked ' + new Date(l.health.ts).toLocaleDateString('en-GB') : ''}</small>
     <small><a href="${esc(l.url)}" target="_blank" rel="noopener" style="color:var(--lime2)">${esc(l.url)}</a></small>
     <small>${esc(l.description)}</small></div>
     <span style="display:flex;gap:7px;flex-wrap:wrap">
       ${l.status !== 'approved' ? `<button class="abtn ok" onclick="act({action:'approve',id:'${l.id}'})">Approve</button>` : ''}
-      ${l.status === 'approved' ? `<button class="abtn goldb" onclick="feature('${l.id}')">Feature 7d</button><button class="abtn goldb" onclick="act({action:'feature',id:'${l.id}',days:0})">Unfeature</button><button class="abtn" onclick="act({action:'renew',id:'${l.id}'})">Renew 30d</button>` : ''}
+      ${l.status === 'approved' ? `<button class="abtn goldb" onclick="feature('${l.id}')">Feature 7d</button><button class="abtn goldb" onclick="act({action:'feature',id:'${l.id}',days:0})">Unfeature</button><button class="abtn" onclick="act({action:'renew',id:'${l.id}'})">Renew 30d</button><button class="abtn" onclick="act({action:'toggleVerified',id:'${l.id}'})">${l.verified ? 'Remove Verified' : 'Mark Verified'}</button>` : ''}
+      ${l.health && !l.health.ok ? `<button class="abtn ok" onclick="act({action:'restoreLink',id:'${l.id}'})">Restore</button>` : ''}
+      ${reps > 0 ? `<button class="abtn" onclick="act({action:'clearReports',id:'${l.id}'})">Clear reports</button>` : ''}
       ${l.status !== 'rejected' ? `<button class="abtn" onclick="act({action:'reject',id:'${l.id}'})">Reject</button>` : ''}
       <button class="abtn danger" onclick="if(confirm('Delete this link?'))act({action:'delete',id:'${l.id}'})">Delete</button>
-    </span></div>`;
+    </span></div>`; };
   const promos = Array.isArray(DB.promos) ? DB.promos : [];
   const promoRow = (p) => `<div class="arow">${p.logoUrl ? `<img src="${esc(p.logoUrl)}" alt="" onerror="this.outerHTML='<div class=\\'fb\\'>${esc((p.name || 'C').charAt(0).toUpperCase())}</div>'">` : `<div class="fb">${esc((p.name || 'C').charAt(0).toUpperCase())}</div>`}
     <div class="info"><b>${esc(p.name)}</b> <span class="st ${p.status}">${p.status}</span>
@@ -299,7 +343,7 @@ function render() {
   const ordRow = (o) => {
     const l = DB.links.find(x => x.id === o.linkId);
     return `<div class="arow"><div class="info"><b>${esc(o.name)}</b> <span class="st ${o.status}">${o.status}</span>
-      <small>Plan: ${o.plan === 'pinned30' ? 'Pinned 30 days' : 'Featured 7 days'} · Rs ${Number(o.price).toLocaleString()} · ${esc(o.date || '')}</small>
+      <small>Plan: ${o.plan === 'pinned30' ? 'Pinned 30 days' : (o.plan === 'featured1' ? 'Featured 1 day' : 'Featured 7 days')} · Rs ${Number(o.price).toLocaleString()} · Paid by: ${esc(o.payMethod || '—')} · ${esc(o.date || '')}</small>
       <small>WhatsApp: ${esc(o.whatsapp)} · Link: ${l ? esc(l.title) : '(deleted)'}</small></div>
       <span style="display:flex;gap:7px;flex-wrap:wrap">
         <button class="abtn" onclick="viewShot('${o.id}')">Screenshot</button>
@@ -319,6 +363,22 @@ function render() {
   document.getElementById('sWhatsapp').value = s.whatsapp || '';
   document.getElementById('sPriceF').value = s.priceFeatured ?? '';
   document.getElementById('sPriceP').value = s.pricePinned ?? '';
+  document.getElementById('sPriceF1').value = s.priceFeatured1d ?? '';
+  document.getElementById('sJazzName').value = s.payJazzName || '';
+  document.getElementById('sJazzNumber').value = s.payJazzNumber || '';
+  document.getElementById('sEasyName').value = s.payEasyName || '';
+  document.getElementById('sEasyNumber').value = s.payEasyNumber || '';
+  document.getElementById('sBankName').value = s.payBankName || '';
+  document.getElementById('sBankTitle').value = s.payBankTitle || '';
+  document.getElementById('sBankNumber').value = s.payBankNumber || '';
+  document.getElementById('sSupportUrl').value = s.supportUrl || '';
+  document.getElementById('sSiteTitle').value = s.siteTitle || '';
+  document.getElementById('sSiteDesc').value = s.siteDescription || '';
+  document.getElementById('sRefund').value = s.refundPolicy || '';
+  document.getElementById('sAnnounceOn').checked = !!s.announceOn;
+  document.getElementById('sAnnounceText').value = s.announceText || '';
+  document.getElementById('sAutoHide').checked = s.autoHideDead !== false;
+  renderReviews();
   document.getElementById('sAdminUser').value = s.adminUser || USER || 'admin';
   document.getElementById('sPromoOn').checked = s.promoOn !== false;
   document.getElementById('sPromoText').value = s.promoText || '';
@@ -431,6 +491,7 @@ async function saveSettings() {
     whatsapp: document.getElementById('sWhatsapp').value.replace(/[^\d]/g, ''),
     priceFeatured: document.getElementById('sPriceF').value,
     pricePinned: document.getElementById('sPriceP').value,
+    priceFeatured1d: document.getElementById('sPriceF1').value,
   };
   const r = await fetch(API, { method: 'POST', headers: H(), body: JSON.stringify(body) });
   const d = await r.json();
@@ -511,6 +572,67 @@ async function enableAdminAlerts() {
     if (d.ok) { setAdminAlertsOn(); adminPushNote('Admin alerts are ON for this device.'); loadAdminPushStats(); }
     else adminPushNote(d.error || 'Failed to enable admin alerts.');
   } catch (e) { adminPushNote('Could not enable admin alerts here — open the admin panel in Chrome and try again.'); }
+}
+/* ---------- v2: health check, search analytics, reviews, extra settings ---------- */
+async function runHealthCheck() {
+  const res = document.getElementById('healthResult');
+  res.style.display = 'block';
+  res.textContent = 'Checking all live links — this can take a minute…';
+  try {
+    const r = await fetch(API, { method: 'POST', headers: H(), body: JSON.stringify({ action: 'healthCheck' }) });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'Failed');
+    res.textContent = 'Done — checked ' + d.checked + ' links, ' + d.dead + ' unreachable' + (d.dead ? ' (hidden from the site; restore any of them from its row below)' : '') + '.';
+    load();
+  } catch (e) { res.textContent = 'Health check failed: ' + e.message; }
+}
+async function loadSearchStats() {
+  try {
+    const r = await fetch(API + '?searchstats=1', { headers: H() });
+    const d = await r.json();
+    if (!d.ok) return;
+    document.getElementById('saTop').innerHTML = d.top && d.top.length
+      ? d.top.map(t => esc(t.q) + ' — ' + t.c + ' searches').join('<br>')
+      : 'No searches recorded yet.';
+    document.getElementById('saZero').innerHTML = d.zero && d.zero.length
+      ? d.zero.map(t => esc(t.q) + ' — ' + t.z + ' times, nothing found').join('<br>')
+      : 'Nothing missed yet.';
+  } catch (e) {}
+}
+function renderReviews() {
+  const box = document.getElementById('pane-reviews');
+  if (!box) return;
+  const list = Array.isArray(DB.reviews) ? DB.reviews : [];
+  box.innerHTML = list.length ? list.map(r => `<div class="arow">
+    <div class="info"><b>${esc(r.name)}</b> <small>on ${esc(r.linkTitle)} · ${esc(r.date || '')}</small>
+    <small>${esc(r.text)}</small></div>
+    <span style="display:flex;gap:7px;flex-wrap:wrap">
+      <button class="abtn danger" onclick="if(confirm('Delete this review?'))act({action:'deleteReview',linkId:'${r.linkId}',reviewId:'${r.id}'})">Delete</button>
+    </span></div>`).join('') : '<p style="color:var(--mut)">No reviews yet.</p>';
+}
+async function saveShop() {
+  const body = {
+    action: 'saveSettings',
+    payJazzName: document.getElementById('sJazzName').value,
+    payJazzNumber: document.getElementById('sJazzNumber').value,
+    payEasyName: document.getElementById('sEasyName').value,
+    payEasyNumber: document.getElementById('sEasyNumber').value,
+    payBankName: document.getElementById('sBankName').value,
+    payBankTitle: document.getElementById('sBankTitle').value,
+    payBankNumber: document.getElementById('sBankNumber').value,
+    supportUrl: document.getElementById('sSupportUrl').value,
+    siteTitle: document.getElementById('sSiteTitle').value,
+    siteDescription: document.getElementById('sSiteDesc').value,
+    refundPolicy: document.getElementById('sRefund').value,
+    announceOn: document.getElementById('sAnnounceOn').checked,
+    announceText: document.getElementById('sAnnounceText').value,
+    autoHideDead: document.getElementById('sAutoHide').checked,
+  };
+  const r = await fetch(API, { method: 'POST', headers: H(), body: JSON.stringify(body) });
+  const d = await r.json();
+  const el = document.getElementById('shopErr');
+  if (!d.ok) { el.textContent = d.error || 'Failed'; el.style.display = 'block'; return; }
+  el.style.display = 'none'; alert('Settings saved.'); load();
 }
 if (PASS) load();
 </script>

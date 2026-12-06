@@ -382,9 +382,9 @@ footer a:hover{color:var(--lime2)}
 .refundbox{max-width:760px;margin:22px auto 0;background:rgba(251,191,36,.05);border:1px solid rgba(251,191,36,.3);border-radius:14px;padding:16px 20px}
 .refundbox b{font-size:14.5px}
 .refundbox p{color:var(--mut);font-size:13.5px;line-height:1.6;margin-top:5px}
-#floatPromote{position:fixed;right:16px;bottom:16px;z-index:95;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--gold),#d97706);color:#221300;font-weight:800;font-size:14.5px;border:0;border-radius:999px;padding:13px 22px;cursor:pointer;box-shadow:0 14px 34px rgba(0,0,0,.5);transition:.25s}
+#floatPromote{position:fixed;left:50%;right:auto;bottom:16px;transform:translateX(-50%);z-index:95;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--gold),#d97706);color:#221300;font-weight:800;font-size:14.5px;border:0;border-radius:999px;padding:13px 22px;cursor:pointer;box-shadow:0 14px 34px rgba(0,0,0,.5);transition:.25s;white-space:nowrap}
 #floatPromote svg{width:17px;height:17px}
-#floatPromote.hide{opacity:0;pointer-events:none;transform:translateY(12px)}
+#floatPromote.hide{opacity:0;pointer-events:none;transform:translate(-50%,12px)}
 #floatWa{position:fixed;left:16px;bottom:16px;z-index:95;width:52px;height:52px;border-radius:50%;background:#22c55e;color:#04150a;align-items:center;justify-content:center;box-shadow:0 14px 34px rgba(0,0,0,.5)}
 #floatWa svg{width:27px;height:27px}
 .plans{grid-template-columns:1fr 1fr 1fr}

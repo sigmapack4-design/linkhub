@@ -342,8 +342,10 @@ footer a:hover{color:var(--lime2)}
 .tagb.hotb{background:rgba(249,115,22,.14);border:1px solid rgba(249,115,22,.5);color:#fdba74}
 .tagb.trendb{background:rgba(168,85,247,.14);border:1px solid rgba(168,85,247,.5);color:#d8b4fe}
 .tagb.boosted{background:linear-gradient(135deg,var(--gold),#d97706);color:#221300;border:0}
-.vbadge{display:inline-flex;vertical-align:-2px;color:#38bdf8}
-.vbadge svg{width:16px;height:16px}
+.vbadge{display:inline-flex;vertical-align:-3px}
+.vbadge svg{width:17px;height:17px}
+.vline{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#38bdf8;margin:0 0 6px}
+.vline svg{width:16px;height:16px;flex:none}
 .sponsored{position:absolute;top:44px;right:13px;font-size:9.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--mut)}
 .lcard.featured .top{padding-right:102px}
 .cdchip{display:inline-flex;gap:5px;align-items:center;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4);color:var(--gold);font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}

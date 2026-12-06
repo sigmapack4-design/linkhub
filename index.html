@@ -330,6 +330,7 @@ function cardHTML(l) {
       <div class="cat">${brandIcon(l.category)} ${esc(l.category)}</div>
       <h3>${esc(l.title)}${l.verified ? ' <span class="vbadge" title="Verified by SIGMA">' + I.vtick + '</span>' : ''}${rising}</h3>
       <div class="badges">${badgesHTML(l)}</div></div></div>
+    ${l.verified ? '<div class="vline">' + I.vtick + '<span>Verified by <b>SIGMA</b></span></div>' : ''}
     <p>${esc(l.description)}</p>
     <div class="ratingrow">${starRow(l.rating)}<button class="ratebtn" type="button" onclick="openAbout('${l.id}')">Rate &amp; reviews</button></div>
     <div class="meta"><span>${I.users} ${l.clicks} clicks</span><span>${I.clock} ${esc(l.date || '')}</span>${(l.shares || 0) > 0 ? `<span>${I.arrow} ${l.shares} shares</span>` : ''}${ageNote}${cd}<button class="bmbtn${isSaved(l.id) ? ' on' : ''}" type="button" data-save="${l.id}" onclick="toggleSave('${l.id}')" title="Save this listing on this device">${bmIcon} Save</button></div>

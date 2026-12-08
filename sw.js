@@ -1,7 +1,7 @@
 /* SIGMA LinkHub — service worker v2.
    Keeps the v1 Web Push handlers (verbatim behaviour) and adds PWA caching:
    app shell precache + offline fallback page. API calls are never cached. */
-const CACHE = "linkhub-v3";
+const CACHE = "linkhub-v4";
 const SHELL = [
   "/",
   "/index.html",

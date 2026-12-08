@@ -113,6 +113,7 @@ const NAV = (active) => `
     <a href="index.html#featured" class="${active === 'featured' ? 'on' : ''}">Featured</a>
     <a href="index.html#directory" class="${active === 'directory' ? 'on' : ''}">Directory</a>
     <a href="index.html#pricing" class="${active === 'pricing' ? 'on' : ''}">Pricing</a>
+    <a href="free-ai-tools.html">Free AI Tools</a>
     <a href="submit.html" class="${active === 'submit' ? 'on' : ''}">Submit</a>
   </div>
   <div class="navcta">
@@ -127,6 +128,7 @@ const NAV = (active) => `
   <a href="index.html#featured">Featured</a>
   <a href="index.html#directory">Directory</a>
   <a href="index.html#pricing">Pricing</a>
+  <a href="free-ai-tools.html">Free AI Tools</a>
   <a href="submit.html">Submit Your Link — Free</a>
   <a href="checkout.html">Paid Promotion</a>
 </div></nav>`;
@@ -143,6 +145,10 @@ const FOOT = `<footer><div class="wrap frow">
   <a href="pakistan-whatsapp-group-links.html">Pakistan WhatsApp Group Links</a>
   <a href="jobs-whatsapp-group-links.html">Jobs WhatsApp Group Links</a>
   <a href="islamic-whatsapp-group-links.html">Islamic WhatsApp Group Links</a>
+  <a href="free-ai-tools.html">Free AI Tools</a>
+  <a href="best-free-ai-image-generators.html">Best Free AI Image Generators</a>
+  <a href="free-ai-writing-tools.html">Free AI Writing Tools</a>
+  <a href="how-to-grow-whatsapp-channel.html">How to Grow a WhatsApp Channel</a>
 </div></footer>`;
 function mountChrome(active) {
   document.getElementById('chrome-nav').innerHTML = NAV(active);

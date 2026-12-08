@@ -133,7 +133,7 @@ document.getElementById('f').addEventListener('submit', async (e) => {
       const d = await r.json();
       if (d && d.ok && (d.title || d.image)) {
         prev.innerHTML = (d.image ? '<img src="' + d.image + '" alt="" onerror="this.remove()">' : '') +
-          '<span style="font-size:13.5px;line-height:1.55"><b style="color:var(--lime2)">Real name found:</b> ' + (d.title || '(logo only)') + '<br><span style="color:var(--mut)">Yehi naam aur logo Suggested section ma nazar ayega.</span></span>';
+          '<span style="font-size:13.5px;line-height:1.55"><b style="color:var(--lime2)">Real name found:</b> ' + (d.title || '(logo only)') + '<br><span style="color:var(--mut)">This name and logo will appear in the Suggested section.</span></span>';
       } else {
         prev.innerHTML = '<span style="color:var(--mut);font-size:13.5px">No public preview found for this link — type the channel name below and it will be used instead.</span>';
       }

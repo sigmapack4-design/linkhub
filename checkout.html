@@ -218,7 +218,7 @@ document.getElementById('f').addEventListener('submit', async (e) => {
       if (d && d.ok && (d.title || d.image)) {
         if (d.title) titleIn.value = d.title;
         prev.innerHTML = (d.image ? '<img src="' + d.image + '" alt="" onerror="this.remove()">' : '') +
-          '<span style="font-size:13.5px;line-height:1.55"><b style="color:var(--lime2)">Real name found:</b> ' + (d.title || '(logo only)') + '<br><span style="color:var(--mut)">Yehi naam aur logo website par nazar ayega.</span></span>';
+          '<span style="font-size:13.5px;line-height:1.55"><b style="color:var(--lime2)">Real name found:</b> ' + (d.title || '(logo only)') + '<br><span style="color:var(--mut)">This name and logo will appear on the website.</span></span>';
       } else {
         prev.innerHTML = '<span style="color:var(--mut);font-size:13.5px">No public preview found — your typed name will be used.</span>';
       }

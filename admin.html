@@ -18,7 +18,7 @@
 <main class="wrap" style="padding:34px 20px 70px">
   <div id="login" class="fcard" style="max-width:420px;margin:30px auto">
     <h1 style="font-size:24px">LinkHub Admin</h1>
-    <p class="sub">Username aur password se login karein.</p>
+    <p class="sub">Log in with your username and password.</p>
     <label>Username</label>
     <input type="text" id="user" placeholder="Admin username" value="admin">
     <label>Password</label>
@@ -148,7 +148,7 @@
       </div>
       <div class="fcard" style="max-width:560px;margin-top:18px">
         <b style="font-size:16px">Promo Strip (top patti)</b>
-        <p class="hint" style="margin-top:6px">Homepage ke sab se upar wali patti. Is ma likha text har visitor ko dikhta hai — log website promote karke screenshot bhejte hain, aap un ka channel Suggested ma lagate hain.</p>
+        <p class="hint" style="margin-top:6px">The strip shown at the very top of the homepage. Every visitor sees the text written here — people promote the website and send a screenshot, and you place their channel in Suggested.</p>
         <label style="display:flex;gap:9px;align-items:center;margin-top:12px"><input type="checkbox" id="sPromoOn" style="width:auto"> Strip ON hai</label>
         <label>Strip text</label><input type="text" id="sPromoText" maxlength="200">
         <div class="err" id="promoErr"></div>
@@ -156,7 +156,7 @@
       </div>
       <div class="fcard" style="max-width:560px;margin-top:18px">
         <b style="font-size:16px">Suggested Channels</b>
-        <p class="hint" style="margin-top:6px">Ye channels homepage ke "Suggested Channels" section ma dikhte hain (Featured ke foran baad, top par). Jin logon ne website promote karke screenshot bheja ho, un ka channel yahan lagayen.</p>
+        <p class="hint" style="margin-top:6px">These channels appear in the "Suggested Channels" section of the homepage (right after Featured, at the top). Add the channel of anyone who promoted the website and sent a screenshot.</p>
         <div id="sgcList" style="margin-top:12px"></div>
         <label>Channel link *</label><input type="url" id="gUrl" placeholder="https://whatsapp.com/channel/…">
         <label>Name <small>(optional — sirf tab jab auto-fetch na ho)</small></label><input type="text" id="gName" maxlength="80" placeholder="Channel name">
@@ -166,7 +166,7 @@
       </div>
       <div class="fcard" style="max-width:560px;margin-top:18px">
         <b style="font-size:16px">Official Channels</b>
-        <p class="hint" style="margin-top:6px">Ye channels homepage ke "Our Official Channels" section ma dikhte hain. Naam aur meta line badal kar Save karein, ya Delete kar dein.</p>
+        <p class="hint" style="margin-top:6px">These channels appear in the "Our Official Channels" section of the homepage. Edit the name and meta line and click Save, or click Delete.</p>
         <div id="ofcList" style="margin-top:12px"></div>
         <label>Channel link *</label><input type="url" id="oUrl" placeholder="https://whatsapp.com/channel/…">
         <label>Name <small>(optional — sirf tab jab auto-fetch na ho)</small></label><input type="text" id="oName" maxlength="80" placeholder="Channel name">
@@ -185,6 +185,20 @@ const API = "https://tallu-broq-api.vercel.app/api/linkhub";
 mountChrome('');
 let PASS = localStorage.getItem('lh-pass') || '';
 let USER = localStorage.getItem('lh-user') || 'admin';
+const LH_MAX_AGE = 24 * 60 * 60 * 1000; // admin session auto-expires after 24 hours
+(function enforceSessionAge() {
+  const ts = parseInt(localStorage.getItem('lh-ts') || '0', 10);
+  if (PASS && ts && Date.now() - ts > LH_MAX_AGE) {
+    localStorage.removeItem('lh-pass'); localStorage.removeItem('lh-user'); localStorage.removeItem('lh-ts');
+    PASS = '';
+  } else if (PASS && !ts) {
+    localStorage.setItem('lh-ts', String(Date.now()));
+  }
+})();
+setInterval(() => {
+  const ts = parseInt(localStorage.getItem('lh-ts') || '0', 10);
+  if (PASS && ts && Date.now() - ts > LH_MAX_AGE) logout();
+}, 60000);
 let DB = { links: [], orders: [], settings: {} };
 const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const H = () => ({ 'Content-Type': 'application/json', 'x-admin-pass': PASS, 'x-admin-user': USER });
@@ -193,9 +207,9 @@ async function doLogin() {
   USER = document.getElementById('user').value.trim() || 'admin';
   PASS = document.getElementById('pass').value.trim();
   const ok = await load(true);
-  if (ok) { localStorage.setItem('lh-pass', PASS); localStorage.setItem('lh-user', USER); }
+  if (ok) { localStorage.setItem('lh-pass', PASS); localStorage.setItem('lh-user', USER); localStorage.setItem('lh-ts', String(Date.now())); }
 }
-function logout() { localStorage.removeItem('lh-pass'); localStorage.removeItem('lh-user'); location.reload(); }
+function logout() { localStorage.removeItem('lh-pass'); localStorage.removeItem('lh-user'); localStorage.removeItem('lh-ts'); location.reload(); }
 function tab(t) {
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   ['links', 'orders', 'traffic', 'reviews', 'settings'].forEach(x => document.getElementById('pane-' + x).style.display = x === t ? 'block' : 'none');
@@ -250,7 +264,7 @@ async function adminAdd() {
       const r = await fetch(API + '?preview=' + encodeURIComponent(v));
       const d = await r.json();
       if (d && d.ok && (d.title || d.image)) {
-        prev.innerHTML = (d.image ? '<img src="' + d.image + '" alt="" onerror="this.remove()">' : '') + '<span style="font-size:13.5px;line-height:1.55"><b style="color:var(--lime2)">' + (d.title || 'Logo found') + '</b><br><span style="color:var(--mut)">Yehi naam aur logo live hoga.</span></span>';
+        prev.innerHTML = (d.image ? '<img src="' + d.image + '" alt="" onerror="this.remove()">' : '') + '<span style="font-size:13.5px;line-height:1.55"><b style="color:var(--lime2)">' + (d.title || 'Logo found') + '</b><br><span style="color:var(--mut)">This name and logo will go live.</span></span>';
       } else prev.innerHTML = '<span style="color:var(--mut);font-size:13.5px">No public preview found — it will be added with a letter logo.</span>';
     } catch (e) { prev.style.display = 'none'; }
   }
@@ -512,7 +526,7 @@ async function sendNotify() {
   const url = document.getElementById('nUrl').value.trim();
   const el = document.getElementById('nErr');
   const res = document.getElementById('nResult');
-  if (!title || !body) { el.textContent = 'Title aur message dono likhein.'; el.style.display = 'block'; return; }
+  if (!title || !body) { el.textContent = 'Please write both a title and a message.'; el.style.display = 'block'; return; }
   el.style.display = 'none'; res.style.display = 'none';
   const r = await fetch(API, { method: 'POST', headers: H(), body: JSON.stringify({ action: 'pushNotify', title, body, url }) });
   const d = await r.json();

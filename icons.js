@@ -135,7 +135,7 @@ const NAV = (active) => `
 const FOOT = `<footer><div class="wrap frow">
   <a class="logo" href="index.html"><img class="brandimg foot" src="logo.png" alt="SIGMA LinkHub"></a>
   <span>Free listings, reviewed by hand. Featured placements are paid.</span>
-  <span style="display:flex;gap:16px"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a><a href="submit.html">Submit</a></span>
+  <span style="display:flex;gap:16px;flex-wrap:wrap"><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a><a href="submit.html">Submit</a></span>
   <span>© 2026 SIGMA LinkHub</span>
 </div>
 <div class="wrap" style="display:flex;gap:9px 18px;flex-wrap:wrap;align-items:center;margin-top:18px;padding-top:18px;border-top:1px solid var(--line2)">

@@ -417,3 +417,10 @@ footer a:hover{color:var(--lime2)}
 .fact{background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:11px;padding:8px 12px}
 .fact span{display:block;font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--mut)}
 .fact b{font-size:13.5px}
+
+/* responsive overflow fix 2026-12-12 */
+html,body{overflow-x:clip;max-width:100%}
+img,video,iframe,ins.adsbygoogle{max-width:100%}
+ins.adsbygoogle{overflow:hidden}
+.hero h1 .it{white-space:normal}
+@media(max-width:520px){.hero h1{font-size:clamp(30px,9vw,38px)}}

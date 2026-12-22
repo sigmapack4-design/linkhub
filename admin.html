@@ -315,10 +315,13 @@ function logoTag(l) {
   if (l.logoUrl) return `<img src="${esc(l.logoUrl)}" alt="" onerror="this.outerHTML='<div class=\\'fb\\'>${init}</div>'">`;
   return `<div class="fb">${init}</div>`;
 }
+let payQ='';
+function moveOrder(id,dir){const f=DB.links.filter(l=>l.status==='approved'&&l.featuredUntil>Date.now()).sort((a,b)=>((b.priority||0)-(a.priority||0))||(b.clicks-a.clicks));const i=f.findIndex(x=>x.id===id);const j=i-dir;if(i<0||j<0||j>=f.length)return;const t=f[i];f[i]=f[j];f[j]=t;(async()=>{for(let k=0;k<f.length;k++){await fetch(API,{method:'POST',headers:H(),body:JSON.stringify({action:'setPriority',id:f[k].id,priority:100-k*10})});}load();})();}
 function render() {
   const now = Date.now();
   const pend = DB.links.filter(l => l.status === 'pending');
   const live = DB.links.filter(l => l.status === 'approved');
+  const featList = live.filter(l=>l.featuredUntil>now).sort((a,b)=>((b.priority||0)-(a.priority||0))||(b.clicks-a.clicks));
   const rej = DB.links.filter(l => l.status === 'rejected');
   document.getElementById('cPend').textContent = pend.length;
   document.getElementById('cLive').textContent = live.length;
@@ -334,7 +337,7 @@ function render() {
     <small>${esc(l.description)}</small></div>
     <span style="display:flex;gap:7px;flex-wrap:wrap">
       ${l.status !== 'approved' ? `<button class="abtn ok" onclick="act({action:'approve',id:'${l.id}'})">Approve</button>` : ''}
-      ${l.status === 'approved' ? `<button class="abtn goldb" onclick="feature('${l.id}')">Feature 7d</button><button class="abtn goldb" onclick="act({action:'feature',id:'${l.id}',days:0})">Unfeature</button><button class="abtn" onclick="act({action:'renew',id:'${l.id}'})">Renew 30d</button><button class="abtn" onclick="act({action:'toggleVerified',id:'${l.id}'})">${l.verified ? 'Remove Verified' : 'Mark Verified'}</button>` : ''}
+      ${l.status === 'approved' ? `${l.featuredUntil > now ? `<button class="abtn" onclick="moveOrder('${l.id}',1)">Order ↑</button><button class="abtn" onclick="moveOrder('${l.id}',-1)">Order ↓</button><span class="st active">#${featList.findIndex(x=>x.id===l.id)+1}</span>` : ''}<button class="abtn goldb" onclick="feature('${l.id}')">Feature 7d</button><button class="abtn goldb" onclick="act({action:'feature',id:'${l.id}',days:0})">Unfeature</button><button class="abtn" onclick="act({action:'renew',id:'${l.id}'})">Renew 30d</button><button class="abtn" onclick="act({action:'toggleVerified',id:'${l.id}'})">${l.verified ? 'Remove Verified' : 'Mark Verified'}</button>` : ''}
       ${l.health && !l.health.ok ? `<button class="abtn ok" onclick="act({action:'restoreLink',id:'${l.id}'})">Restore</button>` : ''}
       ${reps > 0 ? `<button class="abtn" onclick="act({action:'clearReports',id:'${l.id}'})">Clear reports</button>` : ''}
       ${l.status !== 'rejected' ? `<button class="abtn" onclick="act({action:'reject',id:'${l.id}'})">Reject</button>` : ''}
@@ -366,9 +369,11 @@ function render() {
         ${o.status === 'pending' ? `<button class="abtn ok" onclick="act({action:'activateOrder',id:'${o.id}'})">Verify & Activate</button><button class="abtn danger" onclick="act({action:'rejectOrder',id:'${o.id}'})">Reject</button>` : ''}
       </span></div>`;
   };
-  const po = DB.orders.filter(o => o.status === 'pending');
-  const ao = DB.orders.filter(o => o.status !== 'pending');
+  const matchQ=o=>{if(!payQ)return true;const l=DB.links.find(x=>x.id===o.linkId);return [o.name,o.whatsapp,o.price,o.plan,l?l.title:''].join(' ').toLowerCase().includes(payQ.toLowerCase());};
+  const po = DB.orders.filter(o => o.status === 'pending' && matchQ(o));
+  const ao = DB.orders.filter(o => o.status !== 'pending' && matchQ(o));
   document.getElementById('pane-orders').innerHTML =
+    '<input type="text" placeholder="Search amount, name or WhatsApp number" value="'+esc(payQ)+'" oninput="payQ=this.value;render();const i=document.querySelector(\'#pane-orders input\');i.focus();i.setSelectionRange(i.value.length,i.value.length)" style="width:100%;padding:10px;margin-bottom:12px">' +
     (po.length ? po.map(ordRow).join('') : '<p style="color:var(--mut)">No pending orders.</p>') +
     (ao.length ? '<h3 style="margin:16px 0 12px">History</h3>' + ao.map(ordRow).join('') : '');
 

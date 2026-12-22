@@ -384,7 +384,7 @@ function sortList(list) {
   const score = (l) => (l.clicks || 0) + (l.refs || 0);
   const old = (l) => (!isFeat(l) && ageDays(l) > 30) ? 1 : 0;
   /* Featured first = featured links also pin to the top of their category. */
-  return [...list].sort((a, b) => ((isFeat(b) ? 1 : 0) - (isFeat(a) ? 1 : 0)) || (old(a) - old(b)) || (score(b) - score(a)));
+  return [...list].sort((a, b) => ((isFeat(b) ? 1 : 0) - (isFeat(a) ? 1 : 0)) || ((b.priority||0) - (a.priority||0)) || (old(a) - old(b)) || (score(b) - score(a)));
 }
 function renderCats() {
   document.getElementById('cattiles').innerHTML = TILECATS.map(c => {
@@ -420,7 +420,7 @@ function renderGrid() {
       : `<div class="empty" style="grid-column:1/-1"><b>Nothing here yet</b><p>No listings match this filter. Yours could be the first in this category.</p><a class="btn" href="submit.html">Submit Your Link</a></div>`);
 }
 function renderFeatured() {
-  const f = ALL.filter(isFeat);
+  const f = ALL.filter(isFeat).sort((a,b)=>((b.priority||0)-(a.priority||0))||((b.clicks||0)-(a.clicks||0)));
   document.getElementById('featuredGrid').innerHTML = f.length ? f.slice(0, 6).map(cardHTML).join('') :
     `<div class="empty" style="grid-column:1/-1"><b>Featured slots are open</b><p>No one has taken a Featured slot yet. The first listing here gets the top of this page to itself.</p><a class="btn gold" href="checkout.html">Take the Top Spot</a></div>`;
 }

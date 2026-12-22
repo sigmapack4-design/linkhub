@@ -48,7 +48,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 <style>
 #promoStrip{background:linear-gradient(90deg,#052e16,#065f46,#052e16);border-bottom:1px solid rgba(0,230,118,.35);color:#d1fae5;font-size:13.5px}
 #promoStrip .psin{max-width:1180px;margin:0 auto;padding:9px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
@@ -372,13 +372,15 @@ function cardHTML(l) {
     ${l.verified ? '<div class="vline">' + I.vtick + '<span>Verified by <b>SIGMA</b></span></div>' : ''}
     <p>${esc(l.description)}</p>
     <div class="ratingrow">${starRow(l.rating)}<button class="ratebtn" type="button" onclick="openAbout('${l.id}')">Rate &amp; reviews</button></div>
-    <div class="meta"><span>${I.users} ${l.clicks} clicks</span><span>${I.clock} ${esc(l.date || '')}</span>${(l.shares || 0) > 0 ? `<span>${I.arrow} ${l.shares} shares</span>` : ''}${ageNote}${cd}<button class="bmbtn${isSaved(l.id) ? ' on' : ''}" type="button" data-save="${l.id}" onclick="toggleSave('${l.id}')" title="Save this listing on this device">${bmIcon} Save</button></div>
-    <div class="row"><a class="join" href="${API}?go=${l.id}" target="_blank" rel="noopener">Join Now ${I.ext}</a>
-    <button class="iconbtn" type="button" onclick="copyJoinLink('${l.id}', this)" title="Copy the join link">${I.copy}</button>
-    <button class="iconbtn" type="button" onclick="openShare('${l.id}', this)" title="Share this listing">${I.arrow}</button>
-    <button class="iconbtn" type="button" onclick="openQR('${l.id}')" title="Show QR code">${qrIcon}</button>
-    <button class="iconbtn" type="button" onclick="openAbout('${l.id}')" title="About, ratings and reviews">${infoIcon}</button>
-    <a class="promo" href="checkout.html?link=${l.id}" title="Promote this link">${I.bolt}</a></div></article>`;
+    <div class="meta"><span>${I.users} ${l.clicks} clicks</span><span>${I.clock} ${esc(l.date || '')}</span>${(l.shares || 0) > 0 ? `<span>${I.arrow} ${l.shares} shares</span>` : ''}${ageNote}${cd}</div>
+    <div class="row joinrow"><a class="join" href="${API}?go=${l.id}" target="_blank" rel="noopener">Join Now ${I.ext}</a>
+    <button class="savebtn${isSaved(l.id) ? ' on' : ''}" type="button" data-save="${l.id}" onclick="toggleSave('${l.id}')" title="Save this listing on this device">Save</button></div>
+    <div class="actions5">
+    <button class="actbtn" type="button" onclick="copyJoinLink('${l.id}', this)" title="Copy the join link">${I.copy}<span>Copy</span></button>
+    <button class="actbtn" type="button" onclick="openShare('${l.id}', this)" title="Share this listing">${I.arrow}<span>Share</span></button>
+    <button class="actbtn" type="button" onclick="openQR('${l.id}')" title="Show QR code">${qrIcon}<span>QR</span></button>
+    <button class="actbtn" type="button" onclick="openAbout('${l.id}')" title="About, ratings and reviews">${infoIcon}<span>Info</span></button>
+    <a class="actbtn boost" href="checkout.html?link=${l.id}" title="Promote this link">${I.bolt}<span>Boost</span></a></div></article>`;
 }
 function sortList(list) {
   const score = (l) => (l.clicks || 0) + (l.refs || 0);

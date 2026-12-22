@@ -424,3 +424,47 @@ img,video,iframe,ins.adsbygoogle{max-width:100%}
 ins.adsbygoogle{overflow:hidden}
 .hero h1 .it{white-space:normal}
 @media(max-width:520px){.hero h1{font-size:clamp(30px,9vw,38px)}}
+
+/* card responsive fix 2026-12-23: Join+Save row, 5 action buttons one line */
+.lcard{min-width:0;max-width:100%}
+.lcard .top{min-width:0}
+.lcard .top>div:not(.fb){min-width:0;flex:1}
+.lcard .top .fb,.lcard .top .logo{flex:none}
+.lcard h3,.lcard p,.lcard .cat{overflow-wrap:anywhere}
+.lcard .badges{flex-wrap:wrap}
+.lcard .meta{flex-wrap:wrap;gap:7px}
+.lcard .meta>span,.lcard .cdchip,.lcard .agewarn{max-width:100%;flex-wrap:wrap}
+.ratingrow{flex-wrap:wrap}
+.lcard .joinrow{display:flex;gap:9px}
+.lcard .joinrow .join{flex:1 1 auto;min-width:0;white-space:nowrap}
+.savebtn{flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:11px 18px;border-radius:12px;background:rgba(0,230,118,.08);border:1px solid rgba(0,230,118,.45);color:var(--lime2);font-weight:800;font-size:14px;cursor:pointer;transition:.2s}
+.savebtn:hover{background:var(--lime);color:#04150a}
+.savebtn.on{background:var(--lime);color:#04150a;border-color:var(--lime)}
+.actions5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:9px}
+.actbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:10px 2px;border-radius:12px;background:rgba(0,230,118,.07);border:1px solid rgba(0,230,118,.3);color:var(--lime2);font-weight:700;font-size:12px;cursor:pointer;transition:.2s;text-decoration:none}
+.actbtn svg{width:18px;height:18px;flex:none}
+.actbtn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.actbtn:hover{background:var(--lime);color:#04150a}
+.actbtn.boost{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.45);color:var(--gold)}
+.actbtn.boost:hover{background:var(--gold);color:#221300}
+.actbtn.copied{background:var(--lime);color:#04150a}
+@media(max-width:620px){
+  .wrap{padding:0 14px}
+  .grid3{grid-template-columns:minmax(0,1fr);gap:16px}
+  .lcard{padding:20px 16px;width:100%}
+  .lcard.featured .top{padding-right:0;padding-top:54px}
+  .fbadge{top:12px;right:12px}
+  .sponsored{top:42px;right:14px}
+  .lcard .logo,.lcard .fb{width:50px;height:50px}
+  .actions5{gap:6px}
+  .actbtn{font-size:11.5px;padding:9px 1px;border-radius:11px}
+  .savebtn{padding:11px 14px}
+}
+@media(max-width:360px){
+  .wrap{padding:0 10px}
+  .lcard{padding:18px 12px}
+  .actbtn{font-size:11px;gap:3px}
+  .actbtn svg{width:16px;height:16px}
+  .savebtn{padding:11px 12px;font-size:13.5px}
+  .lcard .join{font-size:13.5px;padding:11px 6px}
+}

@@ -90,6 +90,7 @@
 <div class="bgfx"></div><div class="aurora"><i></i><i></i></div><div class="gridbg"></div>
 <div id="announceBar" style="display:none"></div>
 <div id="promoStrip" style="display:none"></div>
+<div id="voiceGuide" style="background:#04150a;border-bottom:1px solid rgba(0,230,118,.35);color:#d1fae5;font-size:13.5px"><div style="max-width:1180px;margin:0 auto;padding:9px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center"><span><b style="color:#00e676">Suggested ya Featured mein add hona hai?</b> Pehle ye voice guide sun lo — sab samajh aa jayega.</span><button id="voiceGuideBtn" onclick="var a=document.getElementById('voiceGuideAudio');if(a.paused){a.play();this.textContent='⏸ Pause Guide'}else{a.pause();this.textContent='▶ Suno Voice Guide'}" style="background:#00e676;color:#04150a;font-weight:800;border:0;cursor:pointer;border-radius:999px;padding:7px 16px;font-size:12.5px;white-space:nowrap">▶ Suno Voice Guide</button><audio id="voiceGuideAudio" src="guide-voice.mp3" preload="none" onended="document.getElementById('voiceGuideBtn').textContent='▶ Suno Voice Guide'"></audio></div></div>
 <div id="chrome-nav"></div>
 
 <header class="wrap hero">

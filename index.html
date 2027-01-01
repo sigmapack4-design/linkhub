@@ -1208,5 +1208,21 @@ if (typeof revealInit === "function") revealInit();
   });
 })();
 </script>
+<div id="freeCoursesPopup" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);align-items:center;justify-content:center;padding:18px">
+  <div style="position:relative;max-width:380px;width:100%;background:#07130c;border:1px solid rgba(0,230,118,.45);border-radius:20px;padding:30px 24px 24px;text-align:center;color:#eafff2;box-shadow:0 24px 60px rgba(0,0,0,.6)">
+    <button onclick="closeFreeCourses()" aria-label="Close" style="position:absolute;top:10px;right:12px;background:none;border:0;color:#9fd8b8;font-size:20px;cursor:pointer;line-height:1">✕</button>
+    <div style="font-size:40px;line-height:1">🎓</div>
+    <h2 style="margin:12px 0 6px;font-size:24px">FREE Courses</h2>
+    <p style="color:#b7e6c9;font-size:14.5px;line-height:1.6;margin:0 0 18px">SIGMA (LWS) ke FREE Courses WhatsApp channel ko follow karo — free courses aur updates seedha tumhare WhatsApp par.</p>
+    <a href="https://whatsapp.com/channel/0029Vb9CugY9cDDVqzsj5u2Q" target="_blank" rel="noopener" onclick="closeFreeCourses()" style="display:block;background:#00e676;color:#04150a;font-weight:800;border-radius:999px;padding:13px 20px;font-size:15px;text-decoration:none">Follow Free Courses Channel</a>
+    <button onclick="closeFreeCourses()" style="background:none;border:0;color:#8fc7a6;font-size:13px;margin-top:12px;cursor:pointer">Abhi nahi</button>
+  </div>
+</div>
+<script>
+function closeFreeCourses(){document.getElementById('freeCoursesPopup').style.display='none';try{localStorage.setItem('lhFreeCoursesSeen',new Date().toDateString())}catch(e){}}
+(function(){var seen='';try{seen=localStorage.getItem('lhFreeCoursesSeen')||''}catch(e){}
+if(seen!==new Date().toDateString()){setTimeout(function(){document.getElementById('freeCoursesPopup').style.display='flex'},1500)}})();
+document.getElementById('freeCoursesPopup').addEventListener('click',function(e){if(e.target===this)closeFreeCourses()});
+</script>
 </body>
 </html>
